@@ -35,6 +35,12 @@ import ex34 from '../assets/exercises/ex_34_calf_raises.jpg';
 import ex35 from '../assets/exercises/ex_35_skater_jumps.jpg';
 import ex36 from '../assets/exercises/ex_36_bicycle_crunches.jpg';
 import ex37 from '../assets/exercises/ex_37_bird_dog.jpg';
+import ex38 from '../assets/exercises/ex_38_taichi_commencing.svg';
+import ex39 from '../assets/exercises/ex_39_taichi_parting_mane.svg';
+import ex40 from '../assets/exercises/ex_40_taichi_wave_hands.svg';
+import ex41 from '../assets/exercises/ex_41_taichi_single_whip.svg';
+import ex42 from '../assets/exercises/ex_42_taichi_golden_rooster.svg';
+import ex43 from '../assets/exercises/ex_43_taichi_brush_knee.svg';
 
 import type { DrylandExercise, MuscleGroup } from '../types/training';
 
@@ -642,6 +648,103 @@ export const EXERCISE_CATALOG: DrylandExercise[] = [
       bodyweight: { name: 'Bird-Dog', cues: 'In quadrupedia estendi braccio e gamba opposti senza muovere il bacino.', repsLabel: '3×16' },
       home_weights_bands: { name: 'Bird-Dog Mini-Band', cues: 'Elastico tra mano e piede opposti per tensione continua.', repsLabel: '3×14' },
       full_gym_machines: { name: 'Anti-Rotation Cable Bird-Dog', cues: 'Trazione leggera al cavo basso durante l’estensione.', repsLabel: '3×12/lato' },
+    },
+  },
+  {
+    id: 'bw_38_taichi_commencing',
+    cardNumber: 38,
+    image: ex38,
+    muscleGroup: 'mobility',
+    executionMode: 'timed',
+    sets: 3,
+    repsOrSeconds: 60,
+    restSeconds: 15,
+    benefitTip: 'Allineamento posturale, respirazione diaframmatica e radicamento mentale.',
+    variants: {
+      bodyweight: { name: 'Tai-Chi Opening (Apertura)', cues: 'Inspira sollevando dolcemente le braccia fino alle spalle, espira scendendo con ginocchia morbide.', repsLabel: '3×60s' },
+      home_weights_bands: { name: 'Tai-Chi Opening con Polsiere', cues: 'Movimento lentissimo e fluido controllando le scapole.', repsLabel: '3×45s' },
+      full_gym_machines: { name: 'Tai-Chi Opening & Mobilità', cues: 'Esegui a corpo libero concentrandoti sul ritmo respiratorio.', repsLabel: '3×60s' },
+    },
+  },
+  {
+    id: 'bw_39_taichi_parting_mane',
+    cardNumber: 39,
+    image: ex39,
+    muscleGroup: 'mobility',
+    executionMode: 'timed',
+    sets: 3,
+    repsOrSeconds: 60,
+    restSeconds: 15,
+    benefitTip: 'Trasferimento del peso fluido, mobilità d’anca e coordinazione crociata.',
+    variants: {
+      bodyweight: { name: 'Parting Wild Horse (Criniera)', cues: 'Passo arco ampio, trasferisci il peso avanti aprendo un braccio in diagonale e l’altro verso il fianco.', repsLabel: '3×60s' },
+      home_weights_bands: { name: 'Parting Wild Horse Lento', cues: 'Mantieni 3s di pausa nella posizione finale ad ogni lato.', repsLabel: '3×50s' },
+      full_gym_machines: { name: 'Parting Wild Horse Flow', cues: 'Alterna destra e sinistra senza mai irrigidire le spalle.', repsLabel: '3×60s' },
+    },
+  },
+  {
+    id: 'bw_40_taichi_wave_hands',
+    cardNumber: 40,
+    image: ex40,
+    muscleGroup: 'core_antirotation',
+    executionMode: 'timed',
+    sets: 3,
+    repsOrSeconds: 60,
+    restSeconds: 15,
+    benefitTip: 'Rotazione fluida della colonna toracica e stabilità del bacino in posizione bassa.',
+    variants: {
+      bodyweight: { name: 'Cloud Hands (Mani come Nuvole)', cues: 'Posizione ampia e morbida, ruota il busto guidando le mani in cerchi continui davanti a viso e addome.', repsLabel: '3×60s' },
+      home_weights_bands: { name: 'Cloud Hands con Palla Leggera', cues: 'Immagina di ruotare una sfera d’energia con controllo continuo.', repsLabel: '3×50s' },
+      full_gym_machines: { name: 'Cloud Hands Flow', cues: 'Sguardo segue la mano superiore, bacino sempre livellato.', repsLabel: '3×60s' },
+    },
+  },
+  {
+    id: 'bw_41_taichi_single_whip',
+    cardNumber: 41,
+    image: ex41,
+    muscleGroup: 'quads',
+    executionMode: 'timed',
+    sets: 3,
+    repsOrSeconds: 50,
+    restSeconds: 15,
+    benefitTip: 'Forza resistente isometrica sulle gambe, apertura del torace e propriocezione.',
+    variants: {
+      bodyweight: { name: 'Single Whip (Frusta Singola)', cues: 'Passo arco laterale, palmo anteriore spinge morbido, mano posteriore a becco di gru.', repsLabel: '3×50s' },
+      home_weights_bands: { name: 'Single Whip Profondo', cues: 'Abbassa leggermente il baricentro mantenendo il busto eretto.', repsLabel: '3×45s' },
+      full_gym_machines: { name: 'Single Whip Flow', cues: 'Alterna entrambi i lati con transizioni lente.', repsLabel: '3×50s' },
+    },
+  },
+  {
+    id: 'bw_42_taichi_golden_rooster',
+    cardNumber: 42,
+    image: ex42,
+    muscleGroup: 'calves',
+    executionMode: 'timed',
+    isIsometric: true,
+    sets: 3,
+    repsOrSeconds: 45,
+    restSeconds: 15,
+    benefitTip: 'Equilibrio monopodalico, stabilità di caviglia/ginocchio e calma neuromuscolare.',
+    variants: {
+      bodyweight: { name: 'Golden Rooster (Gallo d’Oro)', cues: 'In equilibrio su una gamba morbida, solleva l’altro ginocchio e il braccio corrispondente verso l’alto.', repsLabel: '3×45s' },
+      home_weights_bands: { name: 'Golden Rooster Occhi Socchiusi', cues: 'Mantieni 20s per gamba radicando tutto il piede a terra.', repsLabel: '3×40s' },
+      full_gym_machines: { name: 'Golden Rooster Balance', cues: 'Transizione controllata da sinistra a destra senza oscillare.', repsLabel: '3×45s' },
+    },
+  },
+  {
+    id: 'bw_43_taichi_brush_knee',
+    cardNumber: 43,
+    image: ex43,
+    muscleGroup: 'posterior_chain',
+    executionMode: 'timed',
+    sets: 3,
+    repsOrSeconds: 60,
+    restSeconds: 15,
+    benefitTip: 'Coordinazione bacino-spalle, elasticità della catena posteriore e controllo della spinta.',
+    variants: {
+      bodyweight: { name: 'Brush Knee & Push (Spazzola Ginocchio)', cues: 'Passo arco avanti: una mano sfiora il ginocchio anteriore mentre l’altra spinge fluida davanti alla spalla.', repsLabel: '3×60s' },
+      home_weights_bands: { name: 'Brush Knee & Push Lento', cues: 'Sincronizza la spinta del palmo con l’espirazione profonda.', repsLabel: '3×50s' },
+      full_gym_machines: { name: 'Brush Knee Flow', cues: 'Avanza alternando destra e sinistra con passo morbido.', repsLabel: '3×60s' },
     },
   },
 ];

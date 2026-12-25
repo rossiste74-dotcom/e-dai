@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#ffffff"/>
+  <text x="24" y="54" font-family="'Arial Narrow','Helvetica Neue',Arial,sans-serif" font-weight="800" font-size="31" letter-spacing="-0.5" fill="#18181b">PARTING WILD HORSE</text>
+  <ellipse cx="200" cy="366" rx="115" ry="9" fill="#d4d4d8" opacity="0.65"/>
+  <!-- Flow guide lines -->
+  <path d="M 140 190 Q 200 135 280 148" fill="none" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <g stroke="#27272a" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Head -->
+    <ellipse cx="204" cy="112" rx="17" ry="21" fill="#f4f4f5" stroke-width="2.4"/>
+    <path d="M 188 106 Q 192 89 208 91 Q 221 93 221 106 Q 212 98 198 100 Z" fill="#3f3f46" stroke-width="1.5"/>
+    <!-- Torso in bow stance -->
+    <path d="M 182 142 Q 206 138 224 148 L 216 232 Q 194 238 174 230 Z" fill="#e4e4e7" stroke-width="2.5"/>
+    <path d="M 184 162 L 216 158 M 182 182 L 216 178 M 180 202 L 214 198" stroke="#71717a" stroke-width="1" opacity="0.5"/>
+    <!-- Rear arm pressing gently down by hip -->
+    <path d="M 182 152 L 150 186 L 130 226 Q 124 236 136 238 L 146 228 L 166 196 L 188 172" fill="#f4f4f5" stroke-width="2.3"/>
+    <!-- Front arm parting diagonally upward -->
+    <path d="M 218 154 L 266 154 L 306 144 Q 318 142 316 152 L 298 160 L 262 168 L 218 172 Z" fill="#fafafa" stroke-width="2.5"/>
+    <!-- Shorts -->
+    <path d="M 174 230 Q 196 238 216 232 L 246 276 L 218 286 L 196 262 L 172 284 L 150 272 Z" fill="#a1a1aa" stroke-width="2.4"/>
+    <!-- Back straight leg -->
+    <path d="M 156 275 L 128 318 L 106 354 L 122 356 L 144 322 L 172 284" fill="#f4f4f5" stroke-width="2.4"/>
+    <!-- Front bent leg (bow stance) -->
+    <path d="M 222 284 L 254 314 L 256 354 L 272 354 L 274 308 L 244 276" fill="#f4f4f5" stroke-width="2.4"/>
+    <!-- Sneakers -->
+    <path d="M 96 354 L 128 354 Q 134 360 128 366 L 94 366 Z" fill="#52525b" stroke-width="2.2"/>
+    <path d="M 254 354 L 292 354 Q 298 360 294 366 L 252 366 Z" fill="#52525b" stroke-width="2.2"/>
+  </g>
+</svg>

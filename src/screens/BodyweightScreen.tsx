@@ -110,7 +110,7 @@ export function BodyweightScreen() {
               : 'border-zinc-800 bg-zinc-900 text-zinc-400',
           )}
         >
-          15 Routine Preimpostate
+          {TABATA_ROUTINES.length} Routine Preimpostate
         </button>
         <button
           type="button"
@@ -122,14 +122,14 @@ export function BodyweightScreen() {
               : 'border-zinc-800 bg-zinc-900 text-zinc-400',
           )}
         >
-          Catalogo 37 Esercizi
+          Catalogo {EXERCISE_CATALOG.length} Esercizi
         </button>
       </div>
 
       {!showCatalog ? (
         <section className="space-y-3">
           <div className="flex gap-1.5 overflow-x-auto pb-1">
-            {(['all', 'tabata', 'circuit', 'advanced', 'cycling_strength'] as const).map((cat) => (
+            {(['all', 'tai_chi', 'tabata', 'circuit', 'advanced', 'cycling_strength'] as const).map((cat) => (
               <button
                 key={cat}
                 type="button"
@@ -141,7 +141,7 @@ export function BodyweightScreen() {
                     : 'border-zinc-800 bg-zinc-900 text-zinc-400',
                 )}
               >
-                {cat === 'all' ? 'Tutte (15)' : ROUTINE_CATEGORY_LABELS[cat]}
+                {cat === 'all' ? `Tutte (${TABATA_ROUTINES.length})` : ROUTINE_CATEGORY_LABELS[cat]}
               </button>
             ))}
           </div>
