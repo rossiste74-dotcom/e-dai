@@ -41,6 +41,10 @@ import ex40 from '../assets/exercises/ex_40_taichi_wave_hands.jpg';
 import ex41 from '../assets/exercises/ex_41_taichi_single_whip.jpg';
 import ex42 from '../assets/exercises/ex_42_taichi_golden_rooster.jpg';
 import ex43 from '../assets/exercises/ex_43_taichi_brush_knee.jpg';
+import ex44 from '../assets/exercises/ex_44_taichi_white_crane.jpg';
+import ex45 from '../assets/exercises/ex_45_taichi_repulse_monkey.jpg';
+import ex46 from '../assets/exercises/ex_47_taichi_seated_sky.jpg';
+import ex47 from '../assets/exercises/ex_48_taichi_seated_clouds.jpg';
 import gym01ChestPress from '../assets/exercises/gym_01_chest_press.jpg';
 import gym02LegPress from '../assets/exercises/gym_02_leg_press.jpg';
 import gym03ShoulderPress from '../assets/exercises/gym_03_shoulder_press.jpg';
@@ -827,6 +831,70 @@ export const EXERCISE_CATALOG: DrylandExercise[] = [
       bodyweight: { name: 'Brush Knee & Push (Spazzola Ginocchio)', cues: 'Passo arco avanti: una mano sfiora il ginocchio anteriore mentre l’altra spinge fluida davanti alla spalla.', repsLabel: '3×60s' },
       home_weights_bands: { name: 'Brush Knee & Push Lento', cues: 'Sincronizza la spinta del palmo con l’espirazione profonda.', repsLabel: '3×50s' },
       full_gym_machines: { name: 'Brush Knee Flow', cues: 'Avanza alternando destra e sinistra con passo morbido.', repsLabel: '3×60s' },
+    },
+  },
+  {
+    id: 'bw_44_taichi_white_crane',
+    cardNumber: 44,
+    image: ex44,
+    muscleGroup: 'mobility',
+    executionMode: 'timed',
+    sets: 3,
+    repsOrSeconds: 50,
+    restSeconds: 15,
+    benefitTip: 'Apertura toracica, leggerezza sull’appoggio anteriore ed equilibrio posturale.',
+    variants: {
+      bodyweight: { name: 'White Crane Wings (Gru Bianca)', cues: 'Peso sulla gamba posteriore morbida, punta anteriore leggera, un braccio sale sopra la fronte e l’altro scende al fianco.', repsLabel: '3×50s' },
+      home_weights_bands: { name: 'White Crane Lento', cues: 'Mantieni il respiro calmo aprendo il petto senza alzare le spalle.', repsLabel: '3×45s' },
+      full_gym_machines: { name: 'White Crane Balance', cues: 'Alterna entrambi i lati con transizioni lente.', repsLabel: '3×50s' },
+    },
+  },
+  {
+    id: 'bw_45_taichi_repulse_monkey',
+    cardNumber: 45,
+    image: ex45,
+    muscleGroup: 'upper_posture',
+    executionMode: 'timed',
+    sets: 3,
+    repsOrSeconds: 55,
+    restSeconds: 15,
+    benefitTip: 'Mobilità delle spalle, coordinazione indietro e scarico della tensione cervicale.',
+    variants: {
+      bodyweight: { name: 'Repulse Monkey (Respingi Scimmia)', cues: 'Arretra con passo fluido spostando il peso dietro, una mano spinge avanti e l’altra apre indietro con palmo in alto.', repsLabel: '3×55s' },
+      home_weights_bands: { name: 'Repulse Monkey Controllato', cues: 'Segui con lo sguardo la mano che apre indietro mantenendo il busto eretto.', repsLabel: '3×50s' },
+      full_gym_machines: { name: 'Repulse Monkey Flow', cues: 'Movimento alternato continuo e silenzioso.', repsLabel: '3×55s' },
+    },
+  },
+  {
+    id: 'bw_46_taichi_seated_sky',
+    cardNumber: 46,
+    image: ex46,
+    muscleGroup: 'mobility',
+    executionMode: 'timed',
+    sets: 3,
+    repsOrSeconds: 60,
+    restSeconds: 15,
+    benefitTip: 'Tai-Chi da seduto: decomprime la colonna vertebrale e amplia la capacità respiratoria.',
+    variants: {
+      bodyweight: { name: 'Seated Holding Sky (Seduto · Sostieni il Cielo)', cues: 'Seduto eretto con piedi ben piantati a terra, inspira sollevando le braccia sopra la testa con palmi verso l’alto.', repsLabel: '3×60s' },
+      home_weights_bands: { name: 'Seated Holding Sky Lento', cues: 'Trattieni 2s in alto allungando dolcemente la schiena, poi scendi espirando.', repsLabel: '3×50s' },
+      full_gym_machines: { name: 'Seated Holding Sky Reset', cues: 'Perfetto da seduto per scaricare schiena e spalle.', repsLabel: '3×60s' },
+    },
+  },
+  {
+    id: 'bw_47_taichi_seated_clouds',
+    cardNumber: 47,
+    image: ex47,
+    muscleGroup: 'core_antirotation',
+    executionMode: 'timed',
+    sets: 3,
+    repsOrSeconds: 60,
+    restSeconds: 15,
+    benefitTip: 'Tai-Chi da seduto: mobilizza la colonna toracica, rilassa le spalle e calma lo stress SNA.',
+    variants: {
+      bodyweight: { name: 'Seated Cloud Hands (Seduto · Mani come Nuvole)', cues: 'Seduto eretto sulla sedia, ruota dolcemente il busto guidando le mani in cerchi fluidi davanti a viso e addome.', repsLabel: '3×60s' },
+      home_weights_bands: { name: 'Seated Cloud Hands Lento', cues: 'Bacino stabile sulla sedia, movimento continuo sincronizzato al respiro.', repsLabel: '3×50s' },
+      full_gym_machines: { name: 'Seated Cloud Hands Reset', cues: 'Ideale in pausa o nei giorni di recupero.', repsLabel: '3×60s' },
     },
   },
 ];

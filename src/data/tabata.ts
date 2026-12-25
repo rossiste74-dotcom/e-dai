@@ -343,6 +343,42 @@ export const TABATA_ROUTINES: TabataRoutine[] = [
       'bw_41_taichi_single_whip',
     ],
   },
+  {
+    id: 'taichi_seated_desk_reset',
+    name: 'Tai-Chi Seduto: Reset & Respiro',
+    category: 'tai_chi',
+    protocolLabel: '60"/15" × 4',
+    workSeconds: 60,
+    restSeconds: 15,
+    rounds: 4,
+    durationMinutes: 12,
+    intensity: 'low',
+    description: 'Routine da fare seduti su una sedia: decomprime schiena, spalle e riduce lo stress.',
+    exerciseIds: [
+      'bw_46_taichi_seated_sky',
+      'bw_47_taichi_seated_clouds',
+    ],
+  },
+  {
+    id: 'taichi_classic_form_flow',
+    name: 'Tai-Chi Forma Classica Completa',
+    category: 'tai_chi',
+    protocolLabel: '50"/15" × 3',
+    workSeconds: 50,
+    restSeconds: 15,
+    rounds: 3,
+    durationMinutes: 20,
+    intensity: 'low',
+    description: 'Sequenza completa in piedi con Gru Bianca, Respingi Scimmia, Frusta Singola e Gallo d’Oro.',
+    exerciseIds: [
+      'bw_38_taichi_commencing',
+      'bw_44_taichi_white_crane',
+      'bw_45_taichi_repulse_monkey',
+      'bw_39_taichi_parting_mane',
+      'bw_41_taichi_single_whip',
+      'bw_42_taichi_golden_rooster',
+    ],
+  },
 ];
 
 export function buildWorkoutSessionFromRoutine(
