@@ -1,0 +1,248 @@
+import { useMemo, useState } from 'react';
+import { Dumbbell, Play, Search } from 'lucide-react';
+import type { EquipmentMode } from '../types/domain';
+import type { RoutineCategory } from '../types/training';
+import { useAppState } from '../state/AppStateContext';
+import { RecommendedWorkoutCard } from '../components/discipline/RecommendedWorkoutCard';
+import { buildDailyRecommendation } from '../services/engines/recommendationEngine';
+import {
+  ROUTINE_CATEGORY_LABELS,
+  TABATA_ROUTINES,
+  buildWorkoutSessionFromRoutine,
+} from '../data/tabata';
+import { EXERCISE_CATALOG, MUSCLE_GROUP_LABELS } from '../data/exerciseCatalog';
+import { cn } from '../utils/cn';
+
+const EQUIPMENT_OPTIONS: Array<{ id: EquipmentMode; label: string }> = [
+  { id: 'bodyweight', label: 'Corpo Libero' },
+  { id: 'home_weights_bands', label: 'Manubri & Bande' },
+  { id: 'full_gym_machines', label: 'Palestra' },
+];
+
+export function BodyweightScreen() {
+  const {
+    profile,
+    battery,
+    readiness,
+    activities,
+    uiPrefs,
+    setEquipmentMode,
+    gymWeights,
+    setGymWeight,
+    openPlayer,
+  } = useAppState();
+
+  const [categoryFilter, setCategoryFilter] = useState<RoutineCategory | 'all'>('all');
+  const [showCatalog, setShowCatalog] = useState(false);
+  const [search, setSearch] = useState('');
+
+  const recommendation = useMemo(
+    () =>
+      buildDailyRecommendation({
+        discipline: 'bodyweight',
+        profile,
+        battery,
+        readiness,
+        activities,
+        equipmentMode: uiPrefs.equipmentMode,
+        cyclingProfile: uiPrefs.cyclingProfile,
+      }),
+    [profile, battery, readiness, activities, uiPrefs.equipmentMode, uiPrefs.cyclingProfile],
+  );
+
+  const filteredRoutines = useMemo(
+    () =>
+      categoryFilter === 'all'
+        ? TABATA_ROUTINES
+        : TABATA_ROUTINES.filter((r) => r.category === categoryFilter),
+    [categoryFilter],
+  );
+
+  const filteredExercises = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return EXERCISE_CATALOG;
+    return EXERCISE_CATALOG.filter((ex) => {
+      const v = ex.variants[uiPrefs.equipmentMode];
+      return (
+        v.name.toLowerCase().includes(q) ||
+        MUSCLE_GROUP_LABELS[ex.muscleGroup].toLowerCase().includes(q)
+      );
+    });
+  }, [search, uiPrefs.equipmentMode]);
+
+  return (
+    <div className="space-y-5">
+      {/* Equipment Toggle */}
+      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-900 p-1">
+        {EQUIPMENT_OPTIONS.map((opt) => (
+          <button
+            key={opt.id}
+            type="button"
+            onClick={() => setEquipmentMode(opt.id)}
+            className={cn(
+              'rounded-xl py-2 text-xs font-semibold transition',
+              uiPrefs.equipmentMode === opt.id
+                ? 'bg-emerald-500 text-zinc-950 shadow-sm'
+                : 'text-zinc-400 hover:text-zinc-200',
+            )}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Proposta per Oggi */}
+      <RecommendedWorkoutCard
+        recommendation={recommendation}
+        onStart={() => openPlayer(recommendation.session)}
+      />
+
+      {/* Switch Routine / Catalogo 37 Esercizi */}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => setShowCatalog(false)}
+          className={cn(
+            'flex-1 rounded-xl border py-2 text-xs font-semibold transition',
+            !showCatalog
+              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+              : 'border-zinc-800 bg-zinc-900 text-zinc-400',
+          )}
+        >
+          15 Routine Preimpostate
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowCatalog(true)}
+          className={cn(
+            'flex-1 rounded-xl border py-2 text-xs font-semibold transition',
+            showCatalog
+              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+              : 'border-zinc-800 bg-zinc-900 text-zinc-400',
+          )}
+        >
+          Catalogo 37 Esercizi
+        </button>
+      </div>
+
+      {!showCatalog ? (
+        <section className="space-y-3">
+          <div className="flex gap-1.5 overflow-x-auto pb-1">
+            {(['all', 'tabata', 'circuit', 'advanced', 'cycling_strength'] as const).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={cn(
+                  'shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition',
+                  categoryFilter === cat
+                    ? 'border-emerald-500 bg-emerald-500/15 text-emerald-400'
+                    : 'border-zinc-800 bg-zinc-900 text-zinc-400',
+                )}
+              >
+                {cat === 'all' ? 'Tutte (15)' : ROUTINE_CATEGORY_LABELS[cat]}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-2.5">
+            {filteredRoutines.map((r) => (
+              <div
+                key={r.id}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-3.5"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h3 className="truncate text-sm font-semibold text-zinc-100">{r.name}</h3>
+                    <span className="shrink-0 rounded-md bg-zinc-950 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400">
+                      {r.protocolLabel}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-zinc-400">{r.description}</p>
+                  <p className="mt-1 text-[11px] text-zinc-500">
+                    {r.durationMinutes} min • {r.exerciseIds.length} esercizi
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => openPlayer(buildWorkoutSessionFromRoutine(r, uiPrefs.equipmentMode))}
+                  aria-label={`Avvia ${r.name}`}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 transition hover:bg-emerald-500 hover:text-zinc-950"
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : (
+        <section className="space-y-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cerca tra i 37 esercizi o gruppo muscolare..."
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-900 py-2 pl-9 pr-3 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {filteredExercises.map((ex) => {
+              const v = ex.variants[uiPrefs.equipmentMode];
+              const savedKg = gymWeights[ex.id] ?? 0;
+              return (
+                <div
+                  key={ex.id}
+                  className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900"
+                >
+                  <div className="relative h-36 bg-zinc-950">
+                    <img
+                      src={ex.image}
+                      alt={v.name}
+                      loading="lazy"
+                      className="h-full w-full object-contain"
+                    />
+                    <span className="absolute left-2 top-2 rounded-md bg-zinc-950/85 px-1.5 py-0.5 text-[10px] font-bold text-zinc-300">
+                      #{String(ex.cardNumber).padStart(2, '0')}
+                    </span>
+                    <span className="absolute right-2 top-2 rounded-md bg-zinc-950/85 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
+                      {v.repsLabel}
+                    </span>
+                  </div>
+                  <div className="p-3">
+                    <div className="text-[10px] font-semibold uppercase text-zinc-500">
+                      {MUSCLE_GROUP_LABELS[ex.muscleGroup]}
+                    </div>
+                    <h3 className="text-sm font-bold text-zinc-100">{v.name}</h3>
+                    <p className="mt-1 text-xs text-zinc-400">{v.cues}</p>
+
+                    {uiPrefs.equipmentMode !== 'bodyweight' && (
+                      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-zinc-800 pt-2">
+                        <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
+                          <Dumbbell className="h-3 w-3" /> Carico (kg)
+                        </span>
+                        <input
+                          type="number"
+                          min={0}
+                          max={300}
+                          step={2.5}
+                          value={savedKg || ''}
+                          placeholder="0"
+                          onChange={(e) => setGymWeight(ex.id, Number(e.target.value) || 0)}
+                          className="w-20 rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1 text-right text-xs text-zinc-100"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

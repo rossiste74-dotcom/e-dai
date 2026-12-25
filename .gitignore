@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+
+# Android & Signing secrets
+*.jks
+*.keystore
+*.apk
+*.aab
+android/keystore.properties
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/captures/
+android/.idea/
+
+# Misc
+.DS_Store
+scratch/
+coverage/
+.env
+.env.*
+!.env.example

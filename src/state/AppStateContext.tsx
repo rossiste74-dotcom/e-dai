@@ -1,0 +1,288 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import type {
+  ActivityRecord,
+  AppTab,
+  CyclingProfile,
+  EquipmentMode,
+  MorningReadiness,
+  RecoveryBatteryState,
+  ThemeMode,
+  UiPrefs,
+  UserProfile,
+  Vitals14dSnapshot,
+} from '../types/domain';
+import type { CustomTrainingPlan, TrainingConfig, WorkoutSession } from '../types/training';
+import {
+  activitiesRepo,
+  flagsRepo,
+  gymWeightsRepo,
+  plansRepo,
+  profileRepo,
+  trainingConfigRepo,
+  uiPrefsRepo,
+  vitalsRepo,
+} from '../services/storage/repositories';
+import { applyTheme, getInitialTheme } from '../services/themeService';
+import { calculateRecoveryBattery } from '../services/engines/coachEngine';
+import { calculateMorningReadiness } from '../services/engines/physiologyEngine';
+import { healthConnectService } from '../services/native/healthConnect';
+import { calculateClassicTrimp } from '../services/engines/trimp';
+
+interface AppStateContextValue {
+  profile: UserProfile;
+  updateProfile: (next: UserProfile) => void;
+  vitals: Vitals14dSnapshot;
+  activities: ActivityRecord[];
+  recordCompletedSession: (session: WorkoutSession, elapsedSeconds: number) => void;
+  battery: RecoveryBatteryState;
+  readiness: MorningReadiness;
+  uiPrefs: UiPrefs;
+  setTab: (tab: AppTab) => void;
+  toggleTheme: () => void;
+  setEquipmentMode: (mode: EquipmentMode) => void;
+  setCyclingProfile: (cp: CyclingProfile) => void;
+  trainingConfig: TrainingConfig;
+  updateTrainingConfig: (next: TrainingConfig) => void;
+  customPlans: CustomTrainingPlan[];
+  addCustomPlan: (plan: CustomTrainingPlan) => void;
+  removeCustomPlan: (id: string) => void;
+  gymWeights: Record<string, number>;
+  setGymWeight: (exerciseId: string, kg: number) => void;
+  healthConnected: boolean;
+  isSyncingHealth: boolean;
+  syncError: string | null;
+  syncHealthConnect: (interactive?: boolean) => Promise<void>;
+  activePlayerSession: WorkoutSession | null;
+  openPlayer: (session: WorkoutSession) => void;
+  closePlayer: () => void;
+  settingsOpen: boolean;
+  setSettingsOpen: (open: boolean) => void;
+  reloadAllFromStorage: () => void;
+}
+
+const AppStateContext = createContext<AppStateContextValue | null>(null);
+
+export function AppStateProvider({ children }: { children: React.ReactNode }) {
+  const [profile, setProfile] = useState<UserProfile>(() => profileRepo.get());
+  const [vitals, setVitals] = useState<Vitals14dSnapshot>(() => vitalsRepo.get());
+  const [activities, setActivities] = useState<ActivityRecord[]>(() => activitiesRepo.getAll());
+  const [uiPrefs, setUiPrefs] = useState<UiPrefs>(() => {
+    const saved = uiPrefsRepo.get();
+    return { ...saved, theme: getInitialTheme() };
+  });
+  const [trainingConfig, setTrainingConfig] = useState<TrainingConfig>(() =>
+    trainingConfigRepo.get(),
+  );
+  const [customPlans, setCustomPlans] = useState<CustomTrainingPlan[]>(() => plansRepo.getAll());
+  const [gymWeights, setGymWeights] = useState<Record<string, number>>(() =>
+    gymWeightsRepo.getAll(),
+  );
+  const [healthConnected, setHealthConnected] = useState<boolean>(() =>
+    flagsRepo.isHealthConnected(),
+  );
+  const [isSyncingHealth, setIsSyncingHealth] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [activePlayerSession, setActivePlayerSession] = useState<WorkoutSession | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [tickMinute, setTickMinute] = useState(0);
+
+  // Apply initial theme
+  useEffect(() => {
+    applyTheme(uiPrefs.theme);
+  }, [uiPrefs.theme]);
+
+  // Refresh live recovery battery every 60s
+  useEffect(() => {
+    const id = setInterval(() => setTickMinute((t) => t + 1), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const syncHealthConnect = useCallback(
+    async (interactive = false) => {
+      setIsSyncingHealth(true);
+      setSyncError(null);
+      try {
+        const res = await healthConnectService.syncAll(profile, activities);
+        if (res.permissionsRequired) {
+          setSyncError('Concedi i permessi in Health Connect per sincronizzare i dati.');
+          if (interactive) {
+            await healthConnectService.openSettings();
+          }
+          return;
+        }
+        if (res.vitals.days.length > 0) {
+          vitalsRepo.save(res.vitals);
+          setVitals(res.vitals);
+        }
+        if (res.newActivities.length > 0) {
+          const merged = activitiesRepo.upsertMany(res.newActivities);
+          setActivities(merged);
+        }
+        flagsRepo.setHealthConnected(true);
+        setHealthConnected(true);
+      } catch (err) {
+        setSyncError(err instanceof Error ? err.message : 'Errore sincronizzazione Health Connect');
+      } finally {
+        setIsSyncingHealth(false);
+      }
+    },
+    [activities, profile],
+  );
+
+  // Initial sync on first launch if vitals empty
+  useEffect(() => {
+    if (vitals.days.length === 0) {
+      void syncHealthConnect(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const updateProfile = useCallback((next: UserProfile) => {
+    profileRepo.save(next);
+    setProfile(next);
+  }, []);
+
+  const setTab = useCallback((tab: AppTab) => {
+    const next = uiPrefsRepo.save({ lastTab: tab });
+    setUiPrefs(next);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setUiPrefs((prev) => {
+      const nextTheme: ThemeMode = prev.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(nextTheme);
+      return { ...prev, theme: nextTheme };
+    });
+  }, []);
+
+  const setEquipmentMode = useCallback((mode: EquipmentMode) => {
+    const next = uiPrefsRepo.save({ equipmentMode: mode });
+    setUiPrefs(next);
+  }, []);
+
+  const setCyclingProfile = useCallback((cp: CyclingProfile) => {
+    const next = uiPrefsRepo.save({ cyclingProfile: cp });
+    setUiPrefs(next);
+  }, []);
+
+  const updateTrainingConfig = useCallback((next: TrainingConfig) => {
+    trainingConfigRepo.save(next);
+    setTrainingConfig(next);
+  }, []);
+
+  const addCustomPlan = useCallback((plan: CustomTrainingPlan) => {
+    const next = plansRepo.add(plan);
+    setCustomPlans(next);
+  }, []);
+
+  const removeCustomPlan = useCallback((id: string) => {
+    const next = plansRepo.remove(id);
+    setCustomPlans(next);
+  }, []);
+
+  const setGymWeight = useCallback((exerciseId: string, kg: number) => {
+    const next = gymWeightsRepo.setWeight(exerciseId, kg);
+    setGymWeights(next);
+  }, []);
+
+  const recordCompletedSession = useCallback(
+    (session: WorkoutSession, elapsedSeconds: number) => {
+      const durMin = Math.max(1, Math.round(elapsedSeconds / 60));
+      const now = new Date();
+      const start = new Date(now.getTime() - elapsedSeconds * 1000);
+      const estAvgHr =
+        session.intensity === 'high'
+          ? Math.round(profile.restingHr + (profile.maxHr - profile.restingHr) * 0.8)
+          : session.intensity === 'moderate'
+            ? Math.round(profile.restingHr + (profile.maxHr - profile.restingHr) * 0.68)
+            : Math.round(profile.restingHr + (profile.maxHr - profile.restingHr) * 0.56);
+
+      const trimp = calculateClassicTrimp(durMin, estAvgHr, profile.restingHr, profile.maxHr);
+      const sportLabels = {
+        bodyweight: 'Corpo Libero',
+        cycling: 'Ciclismo',
+        running: 'Corsa',
+      };
+      const record: ActivityRecord = {
+        id: `player_${Date.now()}`,
+        discipline: session.discipline,
+        sportLabel: sportLabels[session.discipline],
+        title: session.title,
+        startTime: start.toISOString(),
+        endTime: now.toISOString(),
+        durationMinutes: durMin,
+        caloriesKcal: Math.round(durMin * (session.intensity === 'high' ? 10 : 7)),
+        avgHr: estAvgHr,
+        trimp,
+        trimpMethod: 'classic',
+        executionScore: Math.min(100, Math.max(40, Math.round((durMin / Math.max(1, session.durationMinutes)) * 100))),
+        plannedSessionId: session.id,
+        source: 'player',
+      };
+      const merged = activitiesRepo.upsertMany([record]);
+      setActivities(merged);
+    },
+    [profile],
+  );
+
+  const reloadAllFromStorage = useCallback(() => {
+    setProfile(profileRepo.get());
+    setVitals(vitalsRepo.get());
+    setActivities(activitiesRepo.getAll());
+    setUiPrefs(uiPrefsRepo.get());
+    setTrainingConfig(trainingConfigRepo.get());
+    setCustomPlans(plansRepo.getAll());
+    setGymWeights(gymWeightsRepo.getAll());
+    setHealthConnected(flagsRepo.isHealthConnected());
+  }, []);
+
+  const battery = useMemo(() => {
+    void tickMinute;
+    return calculateRecoveryBattery(profile, vitals.days, activities);
+  }, [profile, vitals.days, activities, tickMinute]);
+
+  const readiness = useMemo(
+    () => calculateMorningReadiness(profile, vitals.days, activities),
+    [profile, vitals.days, activities],
+  );
+
+  const value: AppStateContextValue = {
+    profile,
+    updateProfile,
+    vitals,
+    activities,
+    recordCompletedSession,
+    battery,
+    readiness,
+    uiPrefs,
+    setTab,
+    toggleTheme,
+    setEquipmentMode,
+    setCyclingProfile,
+    trainingConfig,
+    updateTrainingConfig,
+    customPlans,
+    addCustomPlan,
+    removeCustomPlan,
+    gymWeights,
+    setGymWeight,
+    healthConnected,
+    isSyncingHealth,
+    syncError,
+    syncHealthConnect,
+    activePlayerSession,
+    openPlayer: setActivePlayerSession,
+    closePlayer: () => setActivePlayerSession(null),
+    settingsOpen,
+    setSettingsOpen,
+    reloadAllFromStorage,
+  };
+
+  return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
+}
+
+export function useAppState(): AppStateContextValue {
+  const ctx = useContext(AppStateContext);
+  if (!ctx) throw new Error('useAppState must be used inside AppStateProvider');
+  return ctx;
+}
