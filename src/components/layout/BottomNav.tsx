@@ -5,7 +5,7 @@ import { cn } from '../../utils/cn';
 
 const TABS: Array<{ id: AppTab; label: string; icon: typeof Activity }> = [
   { id: 'dash', label: 'Dash', icon: Activity },
-  { id: 'bodyweight', label: 'Corpo Libero', icon: Dumbbell },
+  { id: 'bodyweight', label: 'Core', icon: Dumbbell },
   { id: 'cycling', label: 'Ciclismo', icon: Bike },
   { id: 'running', label: 'Corsa', icon: Footprints },
 ];
