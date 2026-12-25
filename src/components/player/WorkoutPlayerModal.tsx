@@ -23,9 +23,21 @@ export function WorkoutPlayerModal({ session }: { session: WorkoutSession }) {
   const startedNativeRef = useRef(false);
 
   const currentBlock = session.blocks[blockIndex];
-  const exercise = currentBlock?.exerciseId ? getExerciseById(currentBlock.exerciseId) : undefined;
-  const variant = exercise
-    ? exercise.variants[uiPrefs.equipmentMode] ?? exercise.variants.bodyweight
+  const currentExercise = currentBlock?.exerciseId
+    ? getExerciseById(currentBlock.exerciseId)
+    : undefined;
+  const upcomingExercise = useMemo(() => {
+    if (currentExercise) return undefined;
+    const nextWithEx = session.blocks
+      .slice(blockIndex + 1)
+      .find((b) => typeof b.exerciseId === 'string');
+    return nextWithEx?.exerciseId ? getExerciseById(nextWithEx.exerciseId) : undefined;
+  }, [currentExercise, session.blocks, blockIndex]);
+
+  const displayedExercise = currentExercise ?? upcomingExercise;
+  const isPreviewExercise = !currentExercise && Boolean(upcomingExercise);
+  const variant = displayedExercise
+    ? displayedExercise.variants[uiPrefs.equipmentMode] ?? displayedExercise.variants.bodyweight
     : undefined;
 
   const totalSeconds = useMemo(
@@ -184,7 +196,7 @@ export function WorkoutPlayerModal({ session }: { session: WorkoutSession }) {
             </span>
 
             <h3 className="text-2xl font-extrabold text-zinc-100">
-              {variant ? variant.name : currentBlock?.label}
+              {currentExercise && variant ? variant.name : currentBlock?.label}
             </h3>
 
             {/* Countdown */}
@@ -204,20 +216,25 @@ export function WorkoutPlayerModal({ session }: { session: WorkoutSession }) {
                   Cadenza: <strong>{currentBlock.cadenceRpm}</strong>
                 </span>
               )}
-              {variant?.repsLabel && (
+              {currentExercise && variant?.repsLabel && (
                 <span className="rounded-lg bg-zinc-900 px-2.5 py-1">
                   Volume: <strong>{variant.repsLabel}</strong>
                 </span>
               )}
             </div>
 
-            {/* Exercise Visual */}
-            {exercise && (
+            {/* Exercise Visual (attivo o anteprima del prossimo esercizio) */}
+            {displayedExercise && (
               <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+                {isPreviewExercise && (
+                  <div className="bg-zinc-900 px-3 py-1.5 text-left text-[11px] font-semibold text-emerald-400">
+                    Prossimo esercizio: {variant?.name}
+                  </div>
+                )}
                 <img
-                  src={exercise.image}
+                  src={displayedExercise.image}
                   alt={variant?.name ?? currentBlock?.label}
-                  className="mx-auto max-h-56 w-full object-contain bg-zinc-950"
+                  className="mx-auto max-h-60 w-full bg-white object-contain p-2"
                 />
                 {variant?.cues && (
                   <p className="p-3 text-left text-xs text-zinc-300">{variant.cues}</p>
@@ -225,7 +242,7 @@ export function WorkoutPlayerModal({ session }: { session: WorkoutSession }) {
               </div>
             )}
 
-            {!exercise && currentBlock?.notes && (
+            {!displayedExercise && currentBlock?.notes && (
               <p className="rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-xs text-zinc-300">
                 {currentBlock.notes}
               </p>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Dumbbell, Play, Search } from 'lucide-react';
+import { ChevronDown, ChevronUp, Dumbbell, Play, Search } from 'lucide-react';
 import type { EquipmentMode } from '../types/domain';
 import type { RoutineCategory } from '../types/training';
 import { useAppState } from '../state/AppStateContext';
@@ -10,7 +10,7 @@ import {
   TABATA_ROUTINES,
   buildWorkoutSessionFromRoutine,
 } from '../data/tabata';
-import { EXERCISE_CATALOG, MUSCLE_GROUP_LABELS } from '../data/exerciseCatalog';
+import { EXERCISE_CATALOG, MUSCLE_GROUP_LABELS, getExerciseById } from '../data/exerciseCatalog';
 import { cn } from '../utils/cn';
 
 const EQUIPMENT_OPTIONS: Array<{ id: EquipmentMode; label: string }> = [
@@ -34,6 +34,7 @@ export function BodyweightScreen() {
 
   const [categoryFilter, setCategoryFilter] = useState<RoutineCategory | 'all'>('all');
   const [showCatalog, setShowCatalog] = useState(false);
+  const [expandedRoutineId, setExpandedRoutineId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
   const recommendation = useMemo(
@@ -145,35 +146,100 @@ export function BodyweightScreen() {
             ))}
           </div>
 
-          <div className="space-y-2.5">
-            {filteredRoutines.map((r) => (
-              <div
-                key={r.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-3.5"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h3 className="truncate text-sm font-semibold text-zinc-100">{r.name}</h3>
-                    <span className="shrink-0 rounded-md bg-zinc-950 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400">
-                      {r.protocolLabel}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-zinc-400">{r.description}</p>
-                  <p className="mt-1 text-[11px] text-zinc-500">
-                    {r.durationMinutes} min • {r.exerciseIds.length} esercizi
-                  </p>
-                </div>
+          <div className="space-y-3">
+            {filteredRoutines.map((r) => {
+              const routineExercises = r.exerciseIds
+                .map((id) => getExerciseById(id))
+                .filter((ex): ex is NonNullable<typeof ex> => Boolean(ex));
+              const isExpanded = expandedRoutineId === r.id;
 
-                <button
-                  type="button"
-                  onClick={() => openPlayer(buildWorkoutSessionFromRoutine(r, uiPrefs.equipmentMode))}
-                  aria-label={`Avvia ${r.name}`}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 transition hover:bg-emerald-500 hover:text-zinc-950"
+              return (
+                <div
+                  key={r.id}
+                  className="rounded-2xl border border-zinc-800 bg-zinc-900 p-3.5"
                 >
-                  <Play className="h-4 w-4 fill-current" />
-                </button>
-              </div>
-            ))}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className="truncate text-sm font-semibold text-zinc-100">{r.name}</h3>
+                        <span className="shrink-0 rounded-md bg-zinc-950 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400">
+                          {r.protocolLabel}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-zinc-400">{r.description}</p>
+                      <p className="mt-1 text-[11px] text-zinc-500">
+                        {r.durationMinutes} min • {r.exerciseIds.length} esercizi
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => openPlayer(buildWorkoutSessionFromRoutine(r, uiPrefs.equipmentMode))}
+                      aria-label={`Avvia ${r.name}`}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 transition hover:bg-emerald-500 hover:text-zinc-950"
+                    >
+                      <Play className="h-4 w-4 fill-current" />
+                    </button>
+                  </div>
+
+                  {/* Anteprima immagini esercizi della routine */}
+                  <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                    {routineExercises.map((ex) => {
+                      const v = ex.variants[uiPrefs.equipmentMode] ?? ex.variants.bodyweight;
+                      return (
+                        <div
+                          key={ex.id}
+                          className="w-20 shrink-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950"
+                        >
+                          <img
+                            src={ex.image}
+                            alt={v.name}
+                            loading="lazy"
+                            className="h-16 w-full bg-white object-contain p-0.5"
+                          />
+                          <div className="truncate px-1.5 py-1 text-[10px] text-zinc-300">
+                            {v.name}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setExpandedRoutineId(isExpanded ? null : r.id)}
+                    className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-200"
+                  >
+                    {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                    {isExpanded ? 'Nascondi dettagli esercizi' : 'Mostra dettagli esercizi'}
+                  </button>
+
+                  {isExpanded && (
+                    <div className="mt-2.5 space-y-2 border-t border-zinc-800 pt-2.5">
+                      {routineExercises.map((ex) => {
+                        const v = ex.variants[uiPrefs.equipmentMode] ?? ex.variants.bodyweight;
+                        return (
+                          <div
+                            key={ex.id}
+                            className="flex items-center gap-3 rounded-xl bg-zinc-950/70 p-2"
+                          >
+                            <img
+                              src={ex.image}
+                              alt={v.name}
+                              className="h-14 w-14 shrink-0 rounded-lg bg-white object-contain p-0.5"
+                            />
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-zinc-100">{v.name}</div>
+                              <div className="text-[11px] text-zinc-400">{v.cues}</div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
       ) : (
@@ -198,14 +264,14 @@ export function BodyweightScreen() {
                   key={ex.id}
                   className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900"
                 >
-                  <div className="relative h-36 bg-zinc-950">
+                  <div className="relative h-40 bg-white">
                     <img
                       src={ex.image}
                       alt={v.name}
                       loading="lazy"
-                      className="h-full w-full object-contain"
+                      className="h-full w-full object-contain p-1"
                     />
-                    <span className="absolute left-2 top-2 rounded-md bg-zinc-950/85 px-1.5 py-0.5 text-[10px] font-bold text-zinc-300">
+                    <span className="absolute left-2 top-2 rounded-md bg-zinc-950/85 px-1.5 py-0.5 text-[10px] font-bold text-zinc-100">
                       #{String(ex.cardNumber).padStart(2, '0')}
                     </span>
                     <span className="absolute right-2 top-2 rounded-md bg-zinc-950/85 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">

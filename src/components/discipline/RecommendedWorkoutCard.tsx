@@ -1,5 +1,7 @@
 import { Play, Sparkles, Timer } from 'lucide-react';
 import type { DailyRecommendation } from '../../types/training';
+import { useAppState } from '../../state/AppStateContext';
+import { getExerciseById } from '../../data/exerciseCatalog';
 import { cn } from '../../utils/cn';
 
 interface Props {
@@ -8,7 +10,18 @@ interface Props {
 }
 
 export function RecommendedWorkoutCard({ recommendation, onStart }: Props) {
+  const { uiPrefs } = useAppState();
   const { session, reason, adaptationNote } = recommendation;
+
+  const uniqueExercises = Array.from(
+    new Set(
+      session.blocks
+        .map((b) => b.exerciseId)
+        .filter((id): id is string => typeof id === 'string'),
+    ),
+  )
+    .map((id) => getExerciseById(id))
+    .filter((ex): ex is NonNullable<typeof ex> => Boolean(ex));
 
   const badgeTone =
     session.intensity === 'high'
@@ -31,6 +44,29 @@ export function RecommendedWorkoutCard({ recommendation, onStart }: Props) {
 
       <h2 className="mt-2 text-lg font-bold text-zinc-100">{session.title}</h2>
       {session.subtitle && <p className="text-xs text-zinc-400">{session.subtitle}</p>}
+
+      {uniqueExercises.length > 0 && (
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+          {uniqueExercises.map((ex) => {
+            const v = ex.variants[uiPrefs.equipmentMode] ?? ex.variants.bodyweight;
+            return (
+              <div
+                key={ex.id}
+                className="w-24 shrink-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950"
+              >
+                <img
+                  src={ex.image}
+                  alt={v.name}
+                  className="h-20 w-full bg-white object-contain p-1"
+                />
+                <div className="truncate px-1.5 py-1 text-[10px] font-medium text-zinc-300">
+                  {v.name}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <p className="mt-2.5 rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-xs text-zinc-300">
         {reason}
