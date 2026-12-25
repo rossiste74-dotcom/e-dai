@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Pause, Play, SkipForward, Square, X } from 'lucide-react';
 import type { WorkoutSession } from '../../types/training';
 import { useAppState } from '../../state/AppStateContext';
-import { getExerciseById, resolveExerciseVariant } from '../../data/exerciseCatalog';
+import { getExerciseById, resolveExerciseImage, resolveExerciseVariant } from '../../data/exerciseCatalog';
 import { playWebTone, workoutServiceBridge } from '../../services/native/workoutServiceBridge';
 import { cn } from '../../utils/cn';
 
@@ -232,7 +232,7 @@ export function WorkoutPlayerModal({ session }: { session: WorkoutSession }) {
                   </div>
                 )}
                 <img
-                  src={displayedExercise.image}
+                  src={resolveExerciseImage(displayedExercise, uiPrefs.equipmentMode)}
                   alt={variant?.name ?? currentBlock?.label}
                   className="mx-auto max-h-60 w-full bg-white object-contain p-2"
                 />

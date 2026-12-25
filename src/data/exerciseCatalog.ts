@@ -41,6 +41,11 @@ import ex40 from '../assets/exercises/ex_40_taichi_wave_hands.jpg';
 import ex41 from '../assets/exercises/ex_41_taichi_single_whip.jpg';
 import ex42 from '../assets/exercises/ex_42_taichi_golden_rooster.jpg';
 import ex43 from '../assets/exercises/ex_43_taichi_brush_knee.jpg';
+import gym01ChestPress from '../assets/exercises/gym_01_chest_press.jpg';
+import gym02LegPress from '../assets/exercises/gym_02_leg_press.jpg';
+import gym03ShoulderPress from '../assets/exercises/gym_03_shoulder_press.jpg';
+import gym04CablePushdown from '../assets/exercises/gym_04_cable_pushdown.jpg';
+import gym05PallofCable from '../assets/exercises/gym_05_pallof_cable.jpg';
 
 import type { EquipmentMode } from '../types/domain';
 import type { DrylandExercise, ExerciseVariant, ExerciseVariantKey, MuscleGroup } from '../types/training';
@@ -51,6 +56,57 @@ export function resolveExerciseVariant(
 ): ExerciseVariant {
   const key: ExerciseVariantKey = mode === 'tai_chi' ? 'bodyweight' : mode;
   return ex.variants[key] ?? ex.variants.bodyweight;
+}
+
+const GYM_IMAGE_BY_EXERCISE_ID: Record<string, string> = {
+  bw_01_push_ups: gym01ChestPress,
+  bw_23_decline_push_ups: gym01ChestPress,
+  bw_22_pike_push_ups: gym03ShoulderPress,
+  bw_10_tricep_dips: gym04CablePushdown,
+  bw_25_diamond_push_ups: gym04CablePushdown,
+  bw_02_squat_jumps: gym02LegPress,
+  bw_03_lunges: gym02LegPress,
+  bw_07_high_knees: gym02LegPress,
+  bw_08_air_squats: gym02LegPress,
+  bw_09_burpees: gym02LegPress,
+  bw_16_jump_lunges: gym02LegPress,
+  bw_18_superman_hold: gym02LegPress,
+  bw_19_plank_jacks: gym02LegPress,
+  bw_24_jumping_jacks: gym02LegPress,
+  bw_26_pistol_squats: gym02LegPress,
+  bw_30_bulgarian_split_squats: gym02LegPress,
+  bw_31_wall_sit: gym02LegPress,
+  bw_32_glute_bridge: gym02LegPress,
+  bw_33_single_leg_rdl: gym02LegPress,
+  bw_34_calf_raises: gym02LegPress,
+  bw_35_skater_jumps: gym02LegPress,
+  bw_04_plank_hold: gym05PallofCable,
+  bw_05_mountain_climbers: gym05PallofCable,
+  bw_06_crunches: gym05PallofCable,
+  bw_11_plank_shoulder_taps: gym05PallofCable,
+  bw_12_bear_crawl: gym05PallofCable,
+  bw_13_side_plank: gym05PallofCable,
+  bw_14_leg_raises: gym05PallofCable,
+  bw_15_russian_twists: gym05PallofCable,
+  bw_17_v_ups: gym05PallofCable,
+  bw_20_sit_ups: gym05PallofCable,
+  bw_21_plank_up_down: gym05PallofCable,
+  bw_27_walkout: gym05PallofCable,
+  bw_28_spider_lunges: gym05PallofCable,
+  bw_29_knee_to_elbow_plank: gym05PallofCable,
+  bw_36_bicycle_crunches: gym05PallofCable,
+  bw_37_bird_dog: gym05PallofCable,
+};
+
+export function resolveExerciseImage(
+  ex: DrylandExercise,
+  mode: EquipmentMode,
+): string {
+  if (mode === 'full_gym_machines') {
+    return ex.variants.full_gym_machines.image ?? GYM_IMAGE_BY_EXERCISE_ID[ex.id] ?? ex.image;
+  }
+  const variant = resolveExerciseVariant(ex, mode);
+  return variant.image ?? ex.image;
 }
 
 export const MUSCLE_GROUP_LABELS: Record<MuscleGroup, string> = {

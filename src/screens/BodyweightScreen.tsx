@@ -14,6 +14,7 @@ import {
   EXERCISE_CATALOG,
   MUSCLE_GROUP_LABELS,
   getExerciseById,
+  resolveExerciseImage,
   resolveExerciseVariant,
 } from '../data/exerciseCatalog';
 import { cn } from '../utils/cn';
@@ -232,7 +233,7 @@ export function BodyweightScreen() {
                           className="w-20 shrink-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950"
                         >
                           <img
-                            src={ex.image}
+                            src={resolveExerciseImage(ex, activeMode)}
                             alt={v.name}
                             loading="lazy"
                             className="h-16 w-full bg-white object-contain p-0.5"
@@ -264,7 +265,7 @@ export function BodyweightScreen() {
                             className="flex items-center gap-3 rounded-xl bg-zinc-950/70 p-2"
                           >
                             <img
-                              src={ex.image}
+                              src={resolveExerciseImage(ex, activeMode)}
                               alt={v.name}
                               className="h-14 w-14 shrink-0 rounded-lg bg-white object-contain p-0.5"
                             />
@@ -306,7 +307,7 @@ export function BodyweightScreen() {
                 >
                   <div className="relative h-40 bg-white">
                     <img
-                      src={ex.image}
+                      src={resolveExerciseImage(ex, activeMode)}
                       alt={v.name}
                       loading="lazy"
                       className="h-full w-full object-contain p-1"

@@ -1,7 +1,14 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { ThemeMode } from '../types/domain';
 import { uiPrefsRepo } from './storage/repositories';
 
 const THEME_FAST_KEY = 'edai_theme';
+
+interface SystemBarThemePlugin {
+  setStyle(options: { mode: ThemeMode }): Promise<void>;
+}
+
+const SystemBarTheme = registerPlugin<SystemBarThemePlugin>('SystemBarTheme');
 
 export function applyTheme(mode: ThemeMode): void {
   const root = document.documentElement;
@@ -12,6 +19,10 @@ export function applyTheme(mode: ThemeMode): void {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
     meta.setAttribute('content', mode === 'dark' ? '#09090b' : '#f4f4f5');
+  }
+
+  if (Capacitor.isNativePlatform()) {
+    void SystemBarTheme.setStyle({ mode }).catch(() => {});
   }
 
   try {

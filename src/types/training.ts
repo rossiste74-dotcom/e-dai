@@ -25,6 +25,7 @@ export interface ExerciseVariant {
   name: string;
   cues: string;
   repsLabel: string;
+  image?: string;
 }
 
 export type ExerciseVariantKey = 'bodyweight' | 'home_weights_bands' | 'full_gym_machines';

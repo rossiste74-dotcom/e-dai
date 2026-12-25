@@ -1,7 +1,7 @@
 import { Play, Sparkles, Timer } from 'lucide-react';
 import type { DailyRecommendation } from '../../types/training';
 import { useAppState } from '../../state/AppStateContext';
-import { getExerciseById, resolveExerciseVariant } from '../../data/exerciseCatalog';
+import { getExerciseById, resolveExerciseImage, resolveExerciseVariant } from '../../data/exerciseCatalog';
 import { cn } from '../../utils/cn';
 
 interface Props {
@@ -55,7 +55,7 @@ export function RecommendedWorkoutCard({ recommendation, onStart }: Props) {
                 className="w-24 shrink-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950"
               >
                 <img
-                  src={ex.image}
+                  src={resolveExerciseImage(ex, uiPrefs.equipmentMode)}
                   alt={v.name}
                   className="h-20 w-full bg-white object-contain p-1"
                 />
