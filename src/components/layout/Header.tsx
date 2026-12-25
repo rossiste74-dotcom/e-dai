@@ -1,5 +1,6 @@
 import { Moon, Settings, Sun } from 'lucide-react';
 import { useAppState } from '../../state/AppStateContext';
+import { EdaiLogo } from '../brand/EdaiLogo';
 import { cn } from '../../utils/cn';
 
 export function Header() {
@@ -23,9 +24,7 @@ export function Header() {
     <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md pt-safe">
       <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-sm font-black text-white shadow-sm">
-            eD
-          </div>
+          <EdaiLogo className="h-8 w-8 rounded-xl shadow-sm" />
           <span className="text-base font-bold tracking-tight text-zinc-100">e-Dai</span>
           <span
             title={readiness.reason}
