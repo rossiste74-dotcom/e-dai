@@ -102,7 +102,7 @@ public class HealthConnectLauncherPlugin extends Plugin {
             return;
         }
         HealthConnectManager manager =
-            (HealthConnectManager) getContext().getSystemService(Context.HEALTH_CONNECT_SERVICE);
+            getContext().getSystemService(HealthConnectManager.class);
         if (manager == null) {
             call.reject("HEALTH_CONNECT_UNAVAILABLE");
             return;
@@ -164,7 +164,7 @@ public class HealthConnectLauncherPlugin extends Plugin {
             return;
         }
         HealthConnectManager manager =
-            (HealthConnectManager) getContext().getSystemService(Context.HEALTH_CONNECT_SERVICE);
+            getContext().getSystemService(HealthConnectManager.class);
         if (manager == null) {
             call.reject("HEALTH_CONNECT_UNAVAILABLE");
             return;
@@ -247,6 +247,26 @@ public class HealthConnectLauncherPlugin extends Plugin {
     }
 
     @RequiresApi(api = Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private <T> CompletableFuture<AggregateRecordsResponse<T>> runAggregate(
+        HealthConnectManager manager,
+        AggregateRecordsRequest<T> req
+    ) {
+        CompletableFuture<AggregateRecordsResponse<T>> f = new CompletableFuture<>();
+        manager.aggregate(req, executor, new OutcomeReceiver<AggregateRecordsResponse<T>, HealthConnectException>() {
+            @Override
+            public void onResult(@NonNull AggregateRecordsResponse<T> response) {
+                f.complete(response);
+            }
+
+            @Override
+            public void onError(@NonNull HealthConnectException error) {
+                f.complete(null);
+            }
+        });
+        return f;
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     private CompletableFuture<JSObject> enrichExerciseSession(
         HealthConnectManager manager,
         ExerciseSessionRecord rec
@@ -258,31 +278,39 @@ public class HealthConnectLauncherPlugin extends Plugin {
             .setEndTime(end)
             .build();
 
-        CompletableFuture<AggregateRecordsResponse<Object>> aggF = new CompletableFuture<>();
-        AggregateRecordsRequest<Object> aggReq = new AggregateRecordsRequest.Builder<>(range)
-            .addAggregationType(DistanceRecord.DISTANCE_TOTAL)
-            .addAggregationType(ElevationGainedRecord.ELEVATION_GAINED_TOTAL)
-            .addAggregationType(HeartRateRecord.BPM_AVG)
-            .addAggregationType(HeartRateRecord.BPM_MAX)
-            .addAggregationType(SpeedRecord.SPEED_AVG)
-            .addAggregationType(TotalCaloriesBurnedRecord.ENERGY_TOTAL)
-            .build();
+        CompletableFuture<AggregateRecordsResponse<Length>> lenF = runAggregate(
+            manager,
+            new AggregateRecordsRequest.Builder<Length>(range)
+                .addAggregationType(DistanceRecord.DISTANCE_TOTAL)
+                .addAggregationType(ElevationGainedRecord.ELEVATION_GAINED_TOTAL)
+                .build()
+        );
 
-        manager.aggregate(aggReq, executor, new OutcomeReceiver<AggregateRecordsResponse<Object>, HealthConnectException>() {
-            @Override
-            public void onResult(@NonNull AggregateRecordsResponse<Object> response) {
-                aggF.complete(response);
-            }
+        CompletableFuture<AggregateRecordsResponse<Long>> hrF = runAggregate(
+            manager,
+            new AggregateRecordsRequest.Builder<Long>(range)
+                .addAggregationType(HeartRateRecord.BPM_AVG)
+                .addAggregationType(HeartRateRecord.BPM_MAX)
+                .build()
+        );
 
-            @Override
-            public void onError(@NonNull HealthConnectException error) {
-                aggF.complete(null);
-            }
-        });
+        CompletableFuture<AggregateRecordsResponse<Velocity>> speedF = runAggregate(
+            manager,
+            new AggregateRecordsRequest.Builder<Velocity>(range)
+                .addAggregationType(SpeedRecord.SPEED_AVG)
+                .build()
+        );
+
+        CompletableFuture<AggregateRecordsResponse<Energy>> energyF = runAggregate(
+            manager,
+            new AggregateRecordsRequest.Builder<Energy>(range)
+                .addAggregationType(TotalCaloriesBurnedRecord.ENERGY_TOTAL)
+                .build()
+        );
 
         CompletableFuture<JSArray> histF = readHrHistogram(manager, start, end);
 
-        return CompletableFuture.allOf(aggF, histF).thenApply(v -> {
+        return CompletableFuture.allOf(lenF, hrF, speedF, energyF, histF).thenApply(v -> {
             JSObject obj = new JSObject();
             long durMin = Math.max(1L, Duration.between(start, end).toMinutes());
             String[] mapped = mapExerciseType(rec.getExerciseType());
@@ -295,34 +323,41 @@ public class HealthConnectLauncherPlugin extends Plugin {
             obj.put("endTime", end.toString());
             obj.put("durationMinutes", durMin);
 
-            AggregateRecordsResponse<Object> agg = aggF.join();
-            if (agg != null) {
-                Length dist = agg.get(DistanceRecord.DISTANCE_TOTAL);
+            Length dist = null;
+            AggregateRecordsResponse<Length> lenAgg = lenF.join();
+            if (lenAgg != null) {
+                dist = lenAgg.get(DistanceRecord.DISTANCE_TOTAL);
                 if (dist != null) {
                     obj.put("distanceKm", dist.getInMeters() / 1000.0);
                 }
-                Length elev = agg.get(ElevationGainedRecord.ELEVATION_GAINED_TOTAL);
+                Length elev = lenAgg.get(ElevationGainedRecord.ELEVATION_GAINED_TOTAL);
                 if (elev != null) {
                     obj.put("elevationGainM", Math.round(elev.getInMeters()));
                 }
-                Long avgHr = agg.get(HeartRateRecord.BPM_AVG);
+            }
+
+            AggregateRecordsResponse<Long> hrAgg = hrF.join();
+            if (hrAgg != null) {
+                Long avgHr = hrAgg.get(HeartRateRecord.BPM_AVG);
                 if (avgHr != null) obj.put("avgHr", avgHr);
-                Long maxHr = agg.get(HeartRateRecord.BPM_MAX);
+                Long maxHr = hrAgg.get(HeartRateRecord.BPM_MAX);
                 if (maxHr != null) obj.put("maxHr", maxHr);
+            }
 
-                Velocity speed = agg.get(SpeedRecord.SPEED_AVG);
-                if (speed != null) {
-                    obj.put("avgSpeedKmh", speed.getInMetersPerSecond() * 3.6);
-                } else if (dist != null && durMin > 0) {
-                    obj.put("avgSpeedKmh", (dist.getInMeters() / 1000.0) / (durMin / 60.0));
-                }
+            AggregateRecordsResponse<Velocity> speedAgg = speedF.join();
+            Velocity speed = speedAgg != null ? speedAgg.get(SpeedRecord.SPEED_AVG) : null;
+            if (speed != null) {
+                obj.put("avgSpeedKmh", speed.getInMetersPerSecond() * 3.6);
+            } else if (dist != null && durMin > 0) {
+                obj.put("avgSpeedKmh", (dist.getInMeters() / 1000.0) / (durMin / 60.0));
+            }
 
-                Energy energy = agg.get(TotalCaloriesBurnedRecord.ENERGY_TOTAL);
-                if (energy != null) {
-                    double kcal = energy.getInCalories();
-                    if (kcal > 10000.0) kcal = kcal / 1000.0;
-                    obj.put("caloriesKcal", Math.round(kcal));
-                }
+            AggregateRecordsResponse<Energy> energyAgg = energyF.join();
+            Energy energy = energyAgg != null ? energyAgg.get(TotalCaloriesBurnedRecord.ENERGY_TOTAL) : null;
+            if (energy != null) {
+                double kcal = energy.getInCalories();
+                if (kcal > 10000.0) kcal = kcal / 1000.0;
+                obj.put("caloriesKcal", Math.round(kcal));
             }
 
             JSArray hist = histF.join();
