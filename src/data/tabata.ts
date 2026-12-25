@@ -1,6 +1,6 @@
 import type { EquipmentMode } from '../types/domain';
 import type { RoutineCategory, TabataRoutine, WorkoutBlock, WorkoutSession } from '../types/training';
-import { getExerciseById } from './exerciseCatalog';
+import { getExerciseById, resolveExerciseVariant } from './exerciseCatalog';
 
 export const ROUTINE_CATEGORY_LABELS: Record<RoutineCategory, string> = {
   tabata: 'Tabata',
@@ -364,7 +364,7 @@ export function buildWorkoutSessionFromRoutine(
   for (let round = 1; round <= routine.rounds; round++) {
     for (const exId of routine.exerciseIds) {
       const ex = getExerciseById(exId);
-      const variant = ex?.variants[equipment] ?? ex?.variants.bodyweight;
+      const variant = ex ? resolveExerciseVariant(ex, equipment) : undefined;
       blocks.push({
         id: `${routine.id}_r${round}_${exId}`,
         type: 'exercise',

@@ -1,7 +1,7 @@
 import { Play, Sparkles, Timer } from 'lucide-react';
 import type { DailyRecommendation } from '../../types/training';
 import { useAppState } from '../../state/AppStateContext';
-import { getExerciseById } from '../../data/exerciseCatalog';
+import { getExerciseById, resolveExerciseVariant } from '../../data/exerciseCatalog';
 import { cn } from '../../utils/cn';
 
 interface Props {
@@ -48,7 +48,7 @@ export function RecommendedWorkoutCard({ recommendation, onStart }: Props) {
       {uniqueExercises.length > 0 && (
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
           {uniqueExercises.map((ex) => {
-            const v = ex.variants[uiPrefs.equipmentMode] ?? ex.variants.bodyweight;
+            const v = resolveExerciseVariant(ex, uiPrefs.equipmentMode);
             return (
               <div
                 key={ex.id}

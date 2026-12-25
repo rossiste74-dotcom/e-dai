@@ -10,12 +10,17 @@ import {
   TABATA_ROUTINES,
   buildWorkoutSessionFromRoutine,
 } from '../data/tabata';
-import { EXERCISE_CATALOG, MUSCLE_GROUP_LABELS, getExerciseById } from '../data/exerciseCatalog';
+import {
+  EXERCISE_CATALOG,
+  MUSCLE_GROUP_LABELS,
+  getExerciseById,
+  resolveExerciseVariant,
+} from '../data/exerciseCatalog';
 import { cn } from '../utils/cn';
 
-const EQUIPMENT_OPTIONS: Array<{ id: EquipmentMode; label: string }> = [
+const TOP_MODES: Array<{ id: EquipmentMode; label: string }> = [
   { id: 'bodyweight', label: 'Corpo Libero' },
-  { id: 'home_weights_bands', label: 'Manubri & Bande' },
+  { id: 'tai_chi', label: 'Tai' },
   { id: 'full_gym_machines', label: 'Palestra' },
 ];
 
@@ -32,6 +37,12 @@ export function BodyweightScreen() {
     openPlayer,
   } = useAppState();
 
+  // Normalizza eventuale valore legacy 'home_weights_bands' su 'bodyweight'
+  const activeMode: EquipmentMode =
+    uiPrefs.equipmentMode === 'tai_chi' || uiPrefs.equipmentMode === 'full_gym_machines'
+      ? uiPrefs.equipmentMode
+      : 'bodyweight';
+
   const [categoryFilter, setCategoryFilter] = useState<RoutineCategory | 'all'>('all');
   const [showCatalog, setShowCatalog] = useState(false);
   const [expandedRoutineId, setExpandedRoutineId] = useState<string | null>(null);
@@ -45,44 +56,71 @@ export function BodyweightScreen() {
         battery,
         readiness,
         activities,
-        equipmentMode: uiPrefs.equipmentMode,
+        equipmentMode: activeMode,
         cyclingProfile: uiPrefs.cyclingProfile,
       }),
-    [profile, battery, readiness, activities, uiPrefs.equipmentMode, uiPrefs.cyclingProfile],
+    [profile, battery, readiness, activities, activeMode, uiPrefs.cyclingProfile],
   );
 
-  const filteredRoutines = useMemo(
-    () =>
-      categoryFilter === 'all'
-        ? TABATA_ROUTINES
-        : TABATA_ROUTINES.filter((r) => r.category === categoryFilter),
-    [categoryFilter],
-  );
+  // Routine specifiche per il tab selezionato
+  const modeRoutines = useMemo(() => {
+    if (activeMode === 'tai_chi') {
+      return TABATA_ROUTINES.filter((r) => r.category === 'tai_chi');
+    }
+    if (activeMode === 'full_gym_machines') {
+      return TABATA_ROUTINES.filter(
+        (r) =>
+          r.category === 'cycling_strength' ||
+          r.category === 'advanced' ||
+          r.id === 'tabata_a_forza_massa' ||
+          r.id === 'tabata_c_core_stabilita',
+      );
+    }
+    return TABATA_ROUTINES.filter((r) => r.category !== 'tai_chi');
+  }, [activeMode]);
+
+  const filteredRoutines = useMemo(() => {
+    if (activeMode === 'tai_chi' || categoryFilter === 'all') return modeRoutines;
+    return modeRoutines.filter((r) => r.category === categoryFilter);
+  }, [activeMode, modeRoutines, categoryFilter]);
+
+  const modeExercises = useMemo(() => {
+    if (activeMode === 'tai_chi') {
+      return EXERCISE_CATALOG.filter((ex) => ex.id.includes('_taichi_'));
+    }
+    return EXERCISE_CATALOG.filter((ex) => !ex.id.includes('_taichi_'));
+  }, [activeMode]);
 
   const filteredExercises = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return EXERCISE_CATALOG;
-    return EXERCISE_CATALOG.filter((ex) => {
-      const v = ex.variants[uiPrefs.equipmentMode];
+    if (!q) return modeExercises;
+    return modeExercises.filter((ex) => {
+      const v = resolveExerciseVariant(ex, activeMode);
       return (
         v.name.toLowerCase().includes(q) ||
         MUSCLE_GROUP_LABELS[ex.muscleGroup].toLowerCase().includes(q)
       );
     });
-  }, [search, uiPrefs.equipmentMode]);
+  }, [search, modeExercises, activeMode]);
+
+  const handleSelectMode = (mode: EquipmentMode) => {
+    setEquipmentMode(mode);
+    setCategoryFilter('all');
+    setExpandedRoutineId(null);
+  };
 
   return (
     <div className="space-y-5">
-      {/* Equipment Toggle */}
+      {/* 3 Tab Alti: Corpo Libero | Tai | Palestra */}
       <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-900 p-1">
-        {EQUIPMENT_OPTIONS.map((opt) => (
+        {TOP_MODES.map((opt) => (
           <button
             key={opt.id}
             type="button"
-            onClick={() => setEquipmentMode(opt.id)}
+            onClick={() => handleSelectMode(opt.id)}
             className={cn(
               'rounded-xl py-2 text-xs font-semibold transition',
-              uiPrefs.equipmentMode === opt.id
+              activeMode === opt.id
                 ? 'bg-emerald-500 text-zinc-950 shadow-sm'
                 : 'text-zinc-400 hover:text-zinc-200',
             )}
@@ -92,13 +130,13 @@ export function BodyweightScreen() {
         ))}
       </div>
 
-      {/* Proposta per Oggi */}
+      {/* Proposta per Oggi specifica per il tab selezionato */}
       <RecommendedWorkoutCard
         recommendation={recommendation}
         onStart={() => openPlayer(recommendation.session)}
       />
 
-      {/* Switch Routine / Catalogo 37 Esercizi */}
+      {/* Switch Routine / Catalogo specifico del tab */}
       <div className="flex gap-2">
         <button
           type="button"
@@ -110,7 +148,7 @@ export function BodyweightScreen() {
               : 'border-zinc-800 bg-zinc-900 text-zinc-400',
           )}
         >
-          {TABATA_ROUTINES.length} Routine Preimpostate
+          {modeRoutines.length} Routine {activeMode === 'tai_chi' ? 'Tai-Chi' : activeMode === 'full_gym_machines' ? 'Palestra' : 'Corpo Libero'}
         </button>
         <button
           type="button"
@@ -122,29 +160,31 @@ export function BodyweightScreen() {
               : 'border-zinc-800 bg-zinc-900 text-zinc-400',
           )}
         >
-          Catalogo {EXERCISE_CATALOG.length} Esercizi
+          Catalogo {modeExercises.length} Esercizi
         </button>
       </div>
 
       {!showCatalog ? (
         <section className="space-y-3">
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
-            {(['all', 'tai_chi', 'tabata', 'circuit', 'advanced', 'cycling_strength'] as const).map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategoryFilter(cat)}
-                className={cn(
-                  'shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition',
-                  categoryFilter === cat
-                    ? 'border-emerald-500 bg-emerald-500/15 text-emerald-400'
-                    : 'border-zinc-800 bg-zinc-900 text-zinc-400',
-                )}
-              >
-                {cat === 'all' ? `Tutte (${TABATA_ROUTINES.length})` : ROUTINE_CATEGORY_LABELS[cat]}
-              </button>
-            ))}
-          </div>
+          {activeMode !== 'tai_chi' && (
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
+              {(['all', 'tabata', 'circuit', 'advanced', 'cycling_strength'] as const).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat)}
+                  className={cn(
+                    'shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition',
+                    categoryFilter === cat
+                      ? 'border-emerald-500 bg-emerald-500/15 text-emerald-400'
+                      : 'border-zinc-800 bg-zinc-900 text-zinc-400',
+                  )}
+                >
+                  {cat === 'all' ? `Tutte (${modeRoutines.length})` : ROUTINE_CATEGORY_LABELS[cat]}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="space-y-3">
             {filteredRoutines.map((r) => {
@@ -174,7 +214,7 @@ export function BodyweightScreen() {
 
                     <button
                       type="button"
-                      onClick={() => openPlayer(buildWorkoutSessionFromRoutine(r, uiPrefs.equipmentMode))}
+                      onClick={() => openPlayer(buildWorkoutSessionFromRoutine(r, activeMode))}
                       aria-label={`Avvia ${r.name}`}
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 transition hover:bg-emerald-500 hover:text-zinc-950"
                     >
@@ -185,7 +225,7 @@ export function BodyweightScreen() {
                   {/* Anteprima immagini esercizi della routine */}
                   <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
                     {routineExercises.map((ex) => {
-                      const v = ex.variants[uiPrefs.equipmentMode] ?? ex.variants.bodyweight;
+                      const v = resolveExerciseVariant(ex, activeMode);
                       return (
                         <div
                           key={ex.id}
@@ -217,7 +257,7 @@ export function BodyweightScreen() {
                   {isExpanded && (
                     <div className="mt-2.5 space-y-2 border-t border-zinc-800 pt-2.5">
                       {routineExercises.map((ex) => {
-                        const v = ex.variants[uiPrefs.equipmentMode] ?? ex.variants.bodyweight;
+                        const v = resolveExerciseVariant(ex, activeMode);
                         return (
                           <div
                             key={ex.id}
@@ -250,14 +290,14 @@ export function BodyweightScreen() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cerca tra i 37 esercizi o gruppo muscolare..."
+              placeholder={`Cerca tra i ${modeExercises.length} esercizi o gruppo muscolare...`}
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900 py-2 pl-9 pr-3 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {filteredExercises.map((ex) => {
-              const v = ex.variants[uiPrefs.equipmentMode];
+              const v = resolveExerciseVariant(ex, activeMode);
               const savedKg = gymWeights[ex.id] ?? 0;
               return (
                 <div
@@ -285,7 +325,7 @@ export function BodyweightScreen() {
                     <h3 className="text-sm font-bold text-zinc-100">{v.name}</h3>
                     <p className="mt-1 text-xs text-zinc-400">{v.cues}</p>
 
-                    {uiPrefs.equipmentMode !== 'bodyweight' && (
+                    {activeMode === 'full_gym_machines' && (
                       <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-zinc-800 pt-2">
                         <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
                           <Dumbbell className="h-3 w-3" /> Carico (kg)

@@ -1,4 +1,4 @@
-import type { CyclingProfile, Discipline, EquipmentMode } from './domain';
+import type { CyclingProfile, Discipline } from './domain';
 
 export type HeartRateZoneId = 'Z1' | 'Z2' | 'Z3' | 'Z4' | 'Z5';
 
@@ -27,6 +27,8 @@ export interface ExerciseVariant {
   repsLabel: string;
 }
 
+export type ExerciseVariantKey = 'bodyweight' | 'home_weights_bands' | 'full_gym_machines';
+
 export interface DrylandExercise {
   id: string;
   cardNumber: number;
@@ -38,7 +40,7 @@ export interface DrylandExercise {
   repsOrSeconds: number;
   restSeconds: number;
   benefitTip: string;
-  variants: Record<EquipmentMode, ExerciseVariant>;
+  variants: Record<ExerciseVariantKey, ExerciseVariant>;
 }
 
 export type RoutineCategory = 'tabata' | 'circuit' | 'advanced' | 'cycling_strength' | 'tai_chi';

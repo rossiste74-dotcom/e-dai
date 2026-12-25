@@ -35,14 +35,23 @@ import ex34 from '../assets/exercises/ex_34_calf_raises.jpg';
 import ex35 from '../assets/exercises/ex_35_skater_jumps.jpg';
 import ex36 from '../assets/exercises/ex_36_bicycle_crunches.jpg';
 import ex37 from '../assets/exercises/ex_37_bird_dog.jpg';
-import ex38 from '../assets/exercises/ex_38_taichi_commencing.svg';
-import ex39 from '../assets/exercises/ex_39_taichi_parting_mane.svg';
-import ex40 from '../assets/exercises/ex_40_taichi_wave_hands.svg';
-import ex41 from '../assets/exercises/ex_41_taichi_single_whip.svg';
-import ex42 from '../assets/exercises/ex_42_taichi_golden_rooster.svg';
-import ex43 from '../assets/exercises/ex_43_taichi_brush_knee.svg';
+import ex38 from '../assets/exercises/ex_38_taichi_commencing.jpg';
+import ex39 from '../assets/exercises/ex_39_taichi_parting_mane.jpg';
+import ex40 from '../assets/exercises/ex_40_taichi_wave_hands.jpg';
+import ex41 from '../assets/exercises/ex_41_taichi_single_whip.jpg';
+import ex42 from '../assets/exercises/ex_42_taichi_golden_rooster.jpg';
+import ex43 from '../assets/exercises/ex_43_taichi_brush_knee.jpg';
 
-import type { DrylandExercise, MuscleGroup } from '../types/training';
+import type { EquipmentMode } from '../types/domain';
+import type { DrylandExercise, ExerciseVariant, ExerciseVariantKey, MuscleGroup } from '../types/training';
+
+export function resolveExerciseVariant(
+  ex: DrylandExercise,
+  mode: EquipmentMode,
+): ExerciseVariant {
+  const key: ExerciseVariantKey = mode === 'tai_chi' ? 'bodyweight' : mode;
+  return ex.variants[key] ?? ex.variants.bodyweight;
+}
 
 export const MUSCLE_GROUP_LABELS: Record<MuscleGroup, string> = {
   quads: 'Quadricipiti',

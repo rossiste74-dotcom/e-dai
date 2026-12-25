@@ -224,6 +224,48 @@ export function buildDailyRecommendation(params: {
   );
 
   if (discipline === 'bodyweight') {
+    if (equipmentMode === 'tai_chi') {
+      let routine = TABATA_ROUTINES.find((r) => r.id === 'taichi_morning_flow')!;
+      let reason = 'Sequenza Tai-Chi fluida per respiro diaframmatico, centratura e mobilità.';
+
+      if (readiness.color === 'RED' || battery.batteryStatus === 'CRITICAL_FATIGUE') {
+        routine = TABATA_ROUTINES.find((r) => r.id === 'taichi_recovery_mobility')!;
+        reason = 'Batteria bassa / semaforo rosso: Tai-Chi scarico e mobilità profonda Z1.';
+      } else if (battery.reactivity === 'PEAK' && readiness.color === 'GREEN') {
+        routine = TABATA_ROUTINES.find((r) => r.id === 'taichi_balance_rooting')!;
+        reason = 'Recupero ottimale: Tai-Chi equilibrio monopodalico e radicamento in posizione bassa.';
+      }
+
+      const baseSession = buildWorkoutSessionFromRoutine(routine, 'tai_chi');
+      return {
+        discipline,
+        session: baseSession,
+        reason,
+      };
+    }
+
+    if (equipmentMode === 'full_gym_machines') {
+      let routine = TABATA_ROUTINES.find((r) => r.id === 'tabata_posterior_glute_power')!;
+      let reason = 'Routine Palestra adattata alle macchine per forza resistente e postura.';
+
+      if (readiness.color === 'RED' || battery.batteryStatus === 'CRITICAL_FATIGUE') {
+        routine = TABATA_ROUTINES.find((r) => r.id === 'tabata_cycling_mobility_flow')!;
+        reason = 'Semaforo rosso: lavoro leggero di mobilità e decompressione ai cavi.';
+      } else if (battery.reactivity === 'PEAK') {
+        routine = TABATA_ROUTINES.find((r) => r.id === 'tabata_a_forza_massa')!;
+        reason = 'Batteria al picco: seduta macchine orientata a forza e potenza.';
+      }
+
+      const baseSession = buildWorkoutSessionFromRoutine(routine, 'full_gym_machines');
+      const adapted = adaptWorkoutSessionForFatigue(baseSession, readiness, profile);
+      return {
+        discipline,
+        session: adapted,
+        reason,
+        adaptationNote: adapted.adaptedReason,
+      };
+    }
+
     let routine = TABATA_ROUTINES.find((r) => r.id === 'tabata_c_core_stabilita')!;
     let reason = 'Equilibrio ottimale tra stabilità del core e carico metabolico.';
 

@@ -1,6 +1,6 @@
 export type Discipline = 'bodyweight' | 'cycling' | 'running';
 export type AppTab = 'dash' | Discipline;
-export type EquipmentMode = 'bodyweight' | 'home_weights_bands' | 'full_gym_machines';
+export type EquipmentMode = 'bodyweight' | 'tai_chi' | 'home_weights_bands' | 'full_gym_machines';
 export type CyclingProfile = 'bdc' | 'gravel' | 'mtb' | 'ebike';
 export type ThemeMode = 'dark' | 'light';
 

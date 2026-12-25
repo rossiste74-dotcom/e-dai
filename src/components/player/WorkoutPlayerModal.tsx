@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Pause, Play, SkipForward, Square, X } from 'lucide-react';
 import type { WorkoutSession } from '../../types/training';
 import { useAppState } from '../../state/AppStateContext';
-import { getExerciseById } from '../../data/exerciseCatalog';
+import { getExerciseById, resolveExerciseVariant } from '../../data/exerciseCatalog';
 import { playWebTone, workoutServiceBridge } from '../../services/native/workoutServiceBridge';
 import { cn } from '../../utils/cn';
 
@@ -37,7 +37,7 @@ export function WorkoutPlayerModal({ session }: { session: WorkoutSession }) {
   const displayedExercise = currentExercise ?? upcomingExercise;
   const isPreviewExercise = !currentExercise && Boolean(upcomingExercise);
   const variant = displayedExercise
-    ? displayedExercise.variants[uiPrefs.equipmentMode] ?? displayedExercise.variants.bodyweight
+    ? resolveExerciseVariant(displayedExercise, uiPrefs.equipmentMode)
     : undefined;
 
   const totalSeconds = useMemo(
