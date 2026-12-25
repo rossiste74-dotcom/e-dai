@@ -11,6 +11,7 @@ const profile: UserProfile = {
 
 const peakBattery: RecoveryBatteryState = {
   recoveryScore: 86,
+  trainingReadinessScore: 88,
   batteryStatus: 'OPTIMAL',
   trainingLevelScore: 82,
   reactivity: 'PEAK',
@@ -23,6 +24,7 @@ const peakBattery: RecoveryBatteryState = {
   suggestedMaxTrimp: 220,
   sleepImpact: 10,
   vitalsImpact: 6,
+  stressImpact: 4,
   summary: 'Ottimo stato',
 };
 

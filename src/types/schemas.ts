@@ -93,6 +93,31 @@ export const workoutAiAnalysisSchema = z.object({
   nutritionAdvice: z.string().min(1),
 });
 
+export const stressBucketSchema = z.object({
+  timestamp: z.string(),
+  durationMinutes: z.number().min(1),
+  score: z.number().min(0).max(100),
+  zone: z.enum(['rest', 'low', 'medium', 'high']),
+  source: z.enum(['tier1_intraday', 'tier2_daily', 'tier3_proxy']),
+  isSleepWindow: z.boolean().optional(),
+});
+
+export const dailyStressSummarySchema = z.object({
+  date: z.string(),
+  avgScore: z.number().min(0).max(100),
+  peakScore: z.number().min(0).max(100),
+  restMinutes: z.number().min(0),
+  lowMinutes: z.number().min(0),
+  mediumMinutes: z.number().min(0),
+  highMinutes: z.number().min(0),
+  overnightScore: z.number().min(0).max(100).optional(),
+  tier: z.enum(['tier1_intraday', 'tier2_daily', 'tier3_proxy']),
+  alertFlag: z.enum(['none', 'elevated_load', 'illness_risk']),
+  buckets: z.array(stressBucketSchema).optional(),
+});
+
+export const stressHistorySchema = z.array(dailyStressSummarySchema);
+
 export const backupPayloadSchema = z.object({
   version: z.literal(1),
   exportedAt: z.string(),

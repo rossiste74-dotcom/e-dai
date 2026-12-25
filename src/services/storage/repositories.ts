@@ -5,12 +5,14 @@ import type {
   Vitals14dSnapshot,
 } from '../../types/domain';
 import type { CustomTrainingPlan, TrainingConfig } from '../../types/training';
-import { backupPayloadSchema } from '../../types/schemas';
+import type { DailyStressSummary } from '../../types/stress';
+import { backupPayloadSchema, stressHistorySchema } from '../../types/schemas';
 import { kvStore } from './kvStore';
 
 export const STORAGE_KEYS = {
   PROFILE: 'edai_profile',
   VITALS_14D: 'edai_vitals_14d',
+  STRESS_HISTORY: 'edai_stress_history',
   ACTIVITIES: 'edai_activities',
   TRAINING_CONFIG: 'edai_training_config',
   CUSTOM_PLANS: 'edai_custom_plans',
@@ -75,6 +77,20 @@ export const vitalsRepo = {
   },
   save(snapshot: Vitals14dSnapshot): void {
     writeJson(STORAGE_KEYS.VITALS_14D, snapshot);
+  },
+};
+
+export const stressRepo = {
+  getAll(): DailyStressSummary[] {
+    const raw = readJson<unknown>(STORAGE_KEYS.STRESS_HISTORY, []);
+    const parsed = stressHistorySchema.safeParse(raw);
+    return parsed.success ? parsed.data : [];
+  },
+  saveAll(history: DailyStressSummary[]): void {
+    const trimmed = [...history]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-14);
+    writeJson(STORAGE_KEYS.STRESS_HISTORY, trimmed);
   },
 };
 

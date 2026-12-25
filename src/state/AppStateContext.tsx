@@ -12,12 +12,14 @@ import type {
   Vitals14dSnapshot,
 } from '../types/domain';
 import type { CustomTrainingPlan, TrainingConfig, WorkoutSession } from '../types/training';
+import type { StressAnalysisResult } from '../types/stress';
 import {
   activitiesRepo,
   flagsRepo,
   gymWeightsRepo,
   plansRepo,
   profileRepo,
+  stressRepo,
   trainingConfigRepo,
   uiPrefsRepo,
   vitalsRepo,
@@ -25,6 +27,7 @@ import {
 import { applyTheme, getInitialTheme } from '../services/themeService';
 import { calculateRecoveryBattery } from '../services/engines/coachEngine';
 import { calculateMorningReadiness } from '../services/engines/physiologyEngine';
+import { buildStressAnalysis14d } from '../services/engines/stressEngine';
 import { healthConnectService } from '../services/native/healthConnect';
 import { calculateClassicTrimp } from '../services/engines/trimp';
 
@@ -34,6 +37,7 @@ interface AppStateContextValue {
   vitals: Vitals14dSnapshot;
   activities: ActivityRecord[];
   recordCompletedSession: (session: WorkoutSession, elapsedSeconds: number) => void;
+  stress: StressAnalysisResult;
   battery: RecoveryBatteryState;
   readiness: MorningReadiness;
   uiPrefs: UiPrefs;
@@ -236,14 +240,28 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setHealthConnected(flagsRepo.isHealthConnected());
   }, []);
 
+  const stress = useMemo(() => {
+    return buildStressAnalysis14d({
+      vitals14d: vitals.days,
+      activities,
+      fallbackRestingHr: profile.restingHr,
+    });
+  }, [vitals.days, activities, profile.restingHr]);
+
+  useEffect(() => {
+    if (stress.history14d.length > 0) {
+      stressRepo.saveAll(stress.history14d);
+    }
+  }, [stress.history14d]);
+
   const battery = useMemo(() => {
     void tickMinute;
-    return calculateRecoveryBattery(profile, vitals.days, activities);
-  }, [profile, vitals.days, activities, tickMinute]);
+    return calculateRecoveryBattery(profile, vitals.days, activities, new Date(), stress.today);
+  }, [profile, vitals.days, activities, tickMinute, stress.today]);
 
   const readiness = useMemo(
-    () => calculateMorningReadiness(profile, vitals.days, activities),
-    [profile, vitals.days, activities],
+    () => calculateMorningReadiness(profile, vitals.days, activities, new Date(), stress.alertFlag),
+    [profile, vitals.days, activities, stress.alertFlag],
   );
 
   const value: AppStateContextValue = {
@@ -252,6 +270,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     vitals,
     activities,
     recordCompletedSession,
+    stress,
     battery,
     readiness,
     uiPrefs,

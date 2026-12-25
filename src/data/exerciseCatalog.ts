@@ -46,6 +46,13 @@ import gym02LegPress from '../assets/exercises/gym_02_leg_press.jpg';
 import gym03ShoulderPress from '../assets/exercises/gym_03_shoulder_press.jpg';
 import gym04CablePushdown from '../assets/exercises/gym_04_cable_pushdown.jpg';
 import gym05PallofCable from '../assets/exercises/gym_05_pallof_cable.jpg';
+import gym06AbCrunch from '../assets/exercises/gym_06_ab_crunch.jpg';
+import gym07HipThrust from '../assets/exercises/gym_07_hip_thrust.jpg';
+import gym08LegCurl from '../assets/exercises/gym_08_leg_curl.jpg';
+import gym09CalfMachine from '../assets/exercises/gym_09_calf_machine.jpg';
+import gym10LegExtension from '../assets/exercises/gym_10_leg_extension.jpg';
+import gym11Hyperextension from '../assets/exercises/gym_11_hyperextension.jpg';
+import gym13Woodchopper from '../assets/exercises/gym_13_woodchopper.jpg';
 
 import type { EquipmentMode } from '../types/domain';
 import type { DrylandExercise, ExerciseVariant, ExerciseVariantKey, MuscleGroup } from '../types/training';
@@ -59,42 +66,52 @@ export function resolveExerciseVariant(
 }
 
 const GYM_IMAGE_BY_EXERCISE_ID: Record<string, string> = {
+  // Petto & Spinta
   bw_01_push_ups: gym01ChestPress,
   bw_23_decline_push_ups: gym01ChestPress,
+  // Spalle
   bw_22_pike_push_ups: gym03ShoulderPress,
+  // Tricipiti / Cavi
   bw_10_tricep_dips: gym04CablePushdown,
   bw_25_diamond_push_ups: gym04CablePushdown,
+  // Leg Press 45° / Unilaterale
   bw_02_squat_jumps: gym02LegPress,
   bw_03_lunges: gym02LegPress,
-  bw_07_high_knees: gym02LegPress,
-  bw_08_air_squats: gym02LegPress,
-  bw_09_burpees: gym02LegPress,
-  bw_16_jump_lunges: gym02LegPress,
-  bw_18_superman_hold: gym02LegPress,
-  bw_19_plank_jacks: gym02LegPress,
-  bw_24_jumping_jacks: gym02LegPress,
   bw_26_pistol_squats: gym02LegPress,
   bw_30_bulgarian_split_squats: gym02LegPress,
-  bw_31_wall_sit: gym02LegPress,
-  bw_32_glute_bridge: gym02LegPress,
-  bw_33_single_leg_rdl: gym02LegPress,
-  bw_34_calf_raises: gym02LegPress,
-  bw_35_skater_jumps: gym02LegPress,
+  // Leg Extension
+  bw_08_air_squats: gym10LegExtension,
+  bw_31_wall_sit: gym10LegExtension,
+  // Hip Thrust & Leg Curl & Hyperextension (Catena Posteriore)
+  bw_09_burpees: gym07HipThrust,
+  bw_16_jump_lunges: gym07HipThrust,
+  bw_32_glute_bridge: gym07HipThrust,
+  bw_33_single_leg_rdl: gym08LegCurl,
+  bw_18_superman_hold: gym11Hyperextension,
+  // Standing Calf Machine / Polpacci & Caviglie
+  bw_07_high_knees: gym09CalfMachine,
+  bw_19_plank_jacks: gym09CalfMachine,
+  bw_24_jumping_jacks: gym09CalfMachine,
+  bw_34_calf_raises: gym09CalfMachine,
+  bw_35_skater_jumps: gym09CalfMachine,
+  // Abdominal Crunch Machine
+  bw_05_mountain_climbers: gym06AbCrunch,
+  bw_06_crunches: gym06AbCrunch,
+  bw_14_leg_raises: gym06AbCrunch,
+  bw_17_v_ups: gym06AbCrunch,
+  bw_20_sit_ups: gym06AbCrunch,
+  // Cable Woodchopper / Obliqui & Rotazione
+  bw_13_side_plank: gym13Woodchopper,
+  bw_15_russian_twists: gym13Woodchopper,
+  bw_29_knee_to_elbow_plank: gym13Woodchopper,
+  bw_36_bicycle_crunches: gym13Woodchopper,
+  // Cable Pallof Press / Anti-Rotazione & Cavi Mobilità
   bw_04_plank_hold: gym05PallofCable,
-  bw_05_mountain_climbers: gym05PallofCable,
-  bw_06_crunches: gym05PallofCable,
   bw_11_plank_shoulder_taps: gym05PallofCable,
   bw_12_bear_crawl: gym05PallofCable,
-  bw_13_side_plank: gym05PallofCable,
-  bw_14_leg_raises: gym05PallofCable,
-  bw_15_russian_twists: gym05PallofCable,
-  bw_17_v_ups: gym05PallofCable,
-  bw_20_sit_ups: gym05PallofCable,
   bw_21_plank_up_down: gym05PallofCable,
   bw_27_walkout: gym05PallofCable,
   bw_28_spider_lunges: gym05PallofCable,
-  bw_29_knee_to_elbow_plank: gym05PallofCable,
-  bw_36_bicycle_crunches: gym05PallofCable,
   bw_37_bird_dog: gym05PallofCable,
 };
 

@@ -5,6 +5,7 @@ import type {
   MorningReadiness,
   UserProfile,
 } from '../../types/domain';
+import type { StressAlertFlag } from '../../types/stress';
 import type {
   ExecutionScoreResult,
   HeartRateZone,
@@ -70,6 +71,7 @@ export function calculateMorningReadiness(
   vitals14d: DailyVitalsRecord[],
   activities: ActivityRecord[],
   now: Date = new Date(),
+  stressAlertFlag: StressAlertFlag = 'none',
 ): MorningReadiness {
   const rhrValues = vitals14d
     .map((d) => d.rhr)
@@ -91,6 +93,18 @@ export function calculateMorningReadiness(
   const recentHighLoad28h = activities.some(
     (a) => new Date(a.endTime).getTime() >= cutoff28h && a.trimp >= 140,
   );
+
+  if (stressAlertFlag === 'illness_risk') {
+    return {
+      color: 'RED',
+      label: 'Semaforo Rosso',
+      reason: 'Allerta stress (3gg ≥ 70 con HRV bassa e respiro elevato): riposo prioritario',
+      rhrToday,
+      rhrBaseline14d,
+      rhrDiff,
+      recentHighLoad28h,
+    };
+  }
 
   if (rhrDiff > 7) {
     return {

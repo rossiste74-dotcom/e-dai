@@ -6,6 +6,7 @@ import type {
   TrainingReactivity,
   UserProfile,
 } from '../../types/domain';
+import type { DailyStressSummary } from '../../types/stress';
 
 function avg(nums: number[]): number | null {
   if (nums.length === 0) return null;
@@ -17,6 +18,7 @@ export function calculateRecoveryBattery(
   vitals14d: DailyVitalsRecord[],
   activities: ActivityRecord[],
   now: Date = new Date(),
+  stressToday?: DailyStressSummary,
 ): RecoveryBatteryState {
   const nowMs = now.getTime();
   const ms3d = 3 * 24 * 3600 * 1000;
@@ -154,9 +156,53 @@ export function calculateRecoveryBattery(
   vitalsImpact = Math.max(-32, Math.min(16, Math.round(vitalsImpact)));
   score += vitalsImpact;
 
+  // 4b. ANS Stress penalty / bonus (Garmin Connect style)
+  let stressImpact = 0;
+  if (stressToday) {
+    if (stressToday.alertFlag === 'illness_risk') {
+      stressImpact = -28;
+    } else if (stressToday.avgScore > 75) {
+      stressImpact = -18;
+    } else if (stressToday.avgScore > 50) {
+      stressImpact = -Math.round((stressToday.avgScore - 50) * 0.5);
+    } else if (stressToday.avgScore <= 25) {
+      stressImpact = 8;
+    }
+    if (typeof stressToday.overnightScore === 'number' && stressToday.overnightScore > 50) {
+      stressImpact -= Math.min(8, Math.round((stressToday.overnightScore - 50) * 0.3));
+    }
+  }
+  score += stressImpact;
+
   const recoveryScore = Math.max(0, Math.min(100, Math.round(score)));
   const batteryStatus: BatteryStatus =
     recoveryScore >= 70 ? 'OPTIMAL' : recoveryScore >= 45 ? 'MODERATE' : 'CRITICAL_FATIGUE';
+
+  // 4c. Training Readiness (4 pillars: Sleep 30%, Recovery&Stress 30%, TRIMP recovery 20%, ACWR 20%)
+  const sleepPillar = Math.max(0, Math.min(100, 65 + sleepImpact * 2.2));
+  const stressBase = stressToday ? Math.max(0, 100 - stressToday.avgScore) : recoveryScore;
+  const recoveryStressPillar = Math.round(recoveryScore * 0.5 + stressBase * 0.5);
+  const trimpRecPillar =
+    hoursSinceLastSession === null
+      ? 90
+      : hoursSinceLastSession >= 48
+        ? 95
+        : hoursSinceLastSession >= 24
+          ? 78
+          : hoursSinceLastSession >= 16
+            ? 60
+            : 32;
+  const acwrPillar =
+    acwr >= 0.75 && acwr <= 1.25 ? 90 : acwr > 1.5 ? 30 : acwr > 1.25 ? 55 : 70;
+  const rawReadiness =
+    sleepPillar * 0.3 +
+    recoveryStressPillar * 0.3 +
+    trimpRecPillar * 0.2 +
+    acwrPillar * 0.2;
+  const trainingReadinessScore =
+    stressToday?.alertFlag === 'illness_risk'
+      ? Math.min(25, Math.round(rawReadiness))
+      : Math.max(0, Math.min(100, Math.round(rawReadiness)));
 
   // 5. Training Reactivity & Training Level Score
   const daysSinceLast = hoursSinceLastSession !== null ? hoursSinceLastSession / 24 : 99;
@@ -211,6 +257,7 @@ export function calculateRecoveryBattery(
 
   return {
     recoveryScore,
+    trainingReadinessScore,
     batteryStatus,
     trainingLevelScore,
     reactivity,
@@ -223,6 +270,7 @@ export function calculateRecoveryBattery(
     suggestedMaxTrimp,
     sleepImpact,
     vitalsImpact,
+    stressImpact,
     summary,
   };
 }

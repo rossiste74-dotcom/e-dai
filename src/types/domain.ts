@@ -82,6 +82,7 @@ export type TrainingReactivity = 'PEAK' | 'REBUILDING' | 'DETRAINING' | 'RECOVER
 
 export interface RecoveryBatteryState {
   recoveryScore: number; // 0..100
+  trainingReadinessScore: number; // 0..100 (4 pillars: Sleep 30%, Recovery&Stress 30%, TRIMP rec 20%, ACWR 20%)
   batteryStatus: BatteryStatus;
   trainingLevelScore: number; // 0..100
   reactivity: TrainingReactivity;
@@ -94,6 +95,7 @@ export interface RecoveryBatteryState {
   suggestedMaxTrimp: number;
   sleepImpact: number;
   vitalsImpact: number;
+  stressImpact: number;
   summary: string;
 }
 
