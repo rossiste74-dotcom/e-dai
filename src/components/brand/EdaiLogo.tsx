@@ -5,9 +5,9 @@ interface EdaiLogoProps {
 }
 
 /**
- * Logo "F1 · Aero Italic":
- * Wordmark "eDai" inclinato -12° con 'e' smeraldo (#10B981),
- * 'Dai' bianco (#FFFFFF) e barra speed su sfondo obsidian (#09090B).
+ * Logo minimal "Speed e" (Proposta E):
+ * 3 barre geometriche a taglio diagonale netto + stelo arrotondato
+ * in bianco puro su gradiente verde smeraldo (#10B981 -> #047857).
  */
 export function EdaiLogo({ className }: EdaiLogoProps) {
   return (
@@ -18,23 +18,17 @@ export function EdaiLogo({ className }: EdaiLogoProps) {
       className={cn('shrink-0', className)}
       aria-hidden="true"
     >
-      <rect width="108" height="108" rx="26" fill="#09090B" />
-      <rect x="2" y="2" width="104" height="104" rx="24" stroke="#27272A" strokeWidth="2" />
-      <g transform="skewX(-12) translate(11,0)">
-        <text
-          x="54"
-          y="61"
-          textAnchor="middle"
-          fontFamily="'Arial Black','Helvetica Neue',Impact,sans-serif"
-          fontWeight="900"
-          fontSize="31"
-          letterSpacing="-1"
-        >
-          <tspan fill="#10B981">e</tspan>
-          <tspan fill="#FFFFFF">Dai</tspan>
-        </text>
-      </g>
-      <path d="M 22 71 L 88 71 L 82 78 L 19 78 Z" fill="#10B981" />
+      <defs>
+        <linearGradient id="edaiSpeedEGrad" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#10B981" />
+          <stop offset="100%" stopColor="#047857" />
+        </linearGradient>
+      </defs>
+      <rect width="108" height="108" rx="26" fill="url(#edaiSpeedEGrad)" />
+      <path d="M 30 31 L 78 31 L 71 44 L 30 44 Z" fill="#FFFFFF" />
+      <path d="M 24 49 L 84 49 L 77 61 L 24 61 Z" fill="#FFFFFF" />
+      <path d="M 30 66 L 78 66 L 71 79 L 30 79 Z" fill="#FFFFFF" />
+      <rect x="24" y="31" width="13" height="48" rx="6.5" fill="#FFFFFF" />
     </svg>
   );
 }
