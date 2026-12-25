@@ -5,10 +5,9 @@ interface EdaiLogoProps {
 }
 
 /**
- * Logo minimal geometrico e-Dai:
- * - Arco circolare aperto (batteria biologica + "e" dinamica)
- * - Impulso/scintilla centrale (energia vitale + spinta "Dai!")
- * - Gradiente Emerald -> Teal -> Sky su squircle moderno
+ * Logo minimal "Speed e" (Proposta E):
+ * 3 barre geometriche a taglio diagonale netto + stelo arrotondato
+ * in bianco puro su gradiente verde smeraldo (#10B981 -> #047857).
  */
 export function EdaiLogo({ className }: EdaiLogoProps) {
   return (
@@ -20,30 +19,16 @@ export function EdaiLogo({ className }: EdaiLogoProps) {
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="edaiBrandGrad" x1="8" y1="6" x2="100" y2="102" gradientUnits="userSpaceOnUse">
+        <linearGradient id="edaiSpeedEGrad" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#10B981" />
-          <stop offset="52%" stopColor="#0D9488" />
-          <stop offset="100%" stopColor="#0284C7" />
+          <stop offset="100%" stopColor="#047857" />
         </linearGradient>
       </defs>
-      <rect width="108" height="108" rx="26" fill="url(#edaiBrandGrad)" />
-      {/* Arco batteria biologica / "e" aperta */}
-      <path
-        d="M 79.5 41.5 A 28 28 0 1 0 74.2 73.4"
-        stroke="#FFFFFF"
-        strokeWidth="9.5"
-        strokeLinecap="round"
-      />
-      {/* Impulso vitale / scintilla centrale */}
-      <path
-        d="M 38 56 L 49.5 56 L 56.5 41 L 62.5 64 L 68.5 51.5 L 81 51.5"
-        stroke="#FFFFFF"
-        strokeWidth="8.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* Punto energia (spark) */}
-      <circle cx="81.5" cy="30.5" r="5" fill="#FFFFFF" />
+      <rect width="108" height="108" rx="26" fill="url(#edaiSpeedEGrad)" />
+      <path d="M 30 31 L 78 31 L 71 44 L 30 44 Z" fill="#FFFFFF" />
+      <path d="M 24 49 L 84 49 L 77 61 L 24 61 Z" fill="#FFFFFF" />
+      <path d="M 30 66 L 78 66 L 71 79 L 30 79 Z" fill="#FFFFFF" />
+      <rect x="24" y="31" width="13" height="48" rx="6.5" fill="#FFFFFF" />
     </svg>
   );
 }
