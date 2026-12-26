@@ -9,7 +9,15 @@ export interface UserProfile {
   maxHr: number;
   runningHrOffset: number;
   weightKg: number;
+  birthYear?: number;
+  heightCm?: number;
+  targetWeightKg?: number;
   geminiApiKey?: string;
+}
+
+export interface WeightEntry {
+  date: string; // YYYY-MM-DD
+  weightKg: number;
 }
 
 export interface HrHistogramBin {

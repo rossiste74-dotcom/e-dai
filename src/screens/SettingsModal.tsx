@@ -21,6 +21,11 @@ export function SettingsModal() {
   const [maxHr, setMaxHr] = useState(String(profile.maxHr));
   const [runningHrOffset, setRunningHrOffset] = useState(String(profile.runningHrOffset));
   const [weightKg, setWeightKg] = useState(String(profile.weightKg));
+  const [birthYear, setBirthYear] = useState(String(profile.birthYear ?? 1974));
+  const [heightCm, setHeightCm] = useState(String(profile.heightCm ?? 175));
+  const [targetWeightKg, setTargetWeightKg] = useState(
+    profile.targetWeightKg ? String(profile.targetWeightKg) : '',
+  );
   const [geminiApiKey, setGeminiApiKey] = useState(profile.geminiApiKey ?? '');
   const [backupInput, setBackupInput] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -34,10 +39,13 @@ export function SettingsModal() {
       maxHr: Number(maxHr),
       runningHrOffset: Number(runningHrOffset),
       weightKg: Number(weightKg),
+      birthYear: Number(birthYear),
+      heightCm: Number(heightCm),
+      targetWeightKg: targetWeightKg.trim() ? Number(targetWeightKg) : undefined,
       geminiApiKey: geminiApiKey.trim() || undefined,
     });
     if (!parsed.success) {
-      setStatusMsg('Controlla i valori inseriti (FC riposo 30-110, FC max 120-230).');
+      setStatusMsg('Controlla i valori inseriti (FC, anno nascita 1925-2015, altezza 120-230 cm).');
       return;
     }
     updateProfile(parsed.data);
@@ -136,9 +144,39 @@ export function SettingsModal() {
                 <span>Peso (kg)</span>
                 <input
                   type="number"
+                  step="0.1"
                   value={weightKg}
                   onChange={(e) => setWeightKg(e.target.value)}
                   className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                />
+              </label>
+              <label className="space-y-1 text-xs text-zinc-300">
+                <span>Anno di Nascita</span>
+                <input
+                  type="number"
+                  value={birthYear}
+                  onChange={(e) => setBirthYear(e.target.value)}
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                />
+              </label>
+              <label className="space-y-1 text-xs text-zinc-300">
+                <span>Altezza (cm)</span>
+                <input
+                  type="number"
+                  value={heightCm}
+                  onChange={(e) => setHeightCm(e.target.value)}
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                />
+              </label>
+              <label className="col-span-2 space-y-1 text-xs text-zinc-300">
+                <span>Peso Obiettivo (kg, opzionale)</span>
+                <input
+                  type="number"
+                  step="0.1"
+                  value={targetWeightKg}
+                  onChange={(e) => setTargetWeightKg(e.target.value)}
+                  placeholder="Es. 70.0"
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500"
                 />
               </label>
             </div>

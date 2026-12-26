@@ -10,6 +10,7 @@ import type {
   UiPrefs,
   UserProfile,
   Vitals14dSnapshot,
+  WeightEntry,
 } from '../types/domain';
 import type { CustomTrainingPlan, TrainingConfig, WorkoutSession } from '../types/training';
 import type { StressAnalysisResult } from '../types/stress';
@@ -23,11 +24,16 @@ import {
   trainingConfigRepo,
   uiPrefsRepo,
   vitalsRepo,
+  weightRepo,
 } from '../services/storage/repositories';
 import { applyTheme, getInitialTheme } from '../services/themeService';
 import { calculateRecoveryBattery } from '../services/engines/coachEngine';
 import { calculateMorningReadiness } from '../services/engines/physiologyEngine';
 import { buildStressAnalysis14d } from '../services/engines/stressEngine';
+import {
+  calculateBiologicalAge,
+  type BiologicalAgeResult,
+} from '../services/engines/bioAgeEngine';
 import { healthConnectService } from '../services/native/healthConnect';
 import { calculateClassicTrimp } from '../services/engines/trimp';
 
@@ -40,6 +46,9 @@ interface AppStateContextValue {
   stress: StressAnalysisResult;
   battery: RecoveryBatteryState;
   readiness: MorningReadiness;
+  bioAge: BiologicalAgeResult;
+  weightHistory: WeightEntry[];
+  logWeight: (weightKg: number, date?: string) => void;
   uiPrefs: UiPrefs;
   setTab: (tab: AppTab) => void;
   toggleTheme: () => void;
@@ -81,6 +90,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [gymWeights, setGymWeights] = useState<Record<string, number>>(() =>
     gymWeightsRepo.getAll(),
   );
+  const [weightHistory, setWeightHistory] = useState<WeightEntry[]>(() => {
+    const saved = weightRepo.getAll();
+    if (saved.length > 0) return saved;
+    const p = profileRepo.get();
+    const today = new Date().toISOString().slice(0, 10);
+    return [{ date: today, weightKg: p.weightKg }];
+  });
   const [healthConnected, setHealthConnected] = useState<boolean>(() =>
     flagsRepo.isHealthConnected(),
   );
@@ -189,6 +205,23 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setGymWeights(next);
   }, []);
 
+  const logWeight = useCallback(
+    (weightKg: number, date?: string) => {
+      if (!Number.isFinite(weightKg) || weightKg < 30 || weightKg > 220) return;
+      const rounded = Math.round(weightKg * 10) / 10;
+      const entryDate = date ?? new Date().toISOString().slice(0, 10);
+      const nextHistory = weightRepo.upsert({ date: entryDate, weightKg: rounded });
+      setWeightHistory(nextHistory);
+      const latest = nextHistory[nextHistory.length - 1];
+      if (latest) {
+        const nextProfile = { ...profile, weightKg: latest.weightKg };
+        profileRepo.save(nextProfile);
+        setProfile(nextProfile);
+      }
+    },
+    [profile],
+  );
+
   const recordCompletedSession = useCallback(
     (session: WorkoutSession, elapsedSeconds: number) => {
       const durMin = Math.max(1, Math.round(elapsedSeconds / 60));
@@ -237,6 +270,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setTrainingConfig(trainingConfigRepo.get());
     setCustomPlans(plansRepo.getAll());
     setGymWeights(gymWeightsRepo.getAll());
+    setWeightHistory(weightRepo.getAll());
     setHealthConnected(flagsRepo.isHealthConnected());
   }, []);
 
@@ -264,6 +298,17 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [profile, vitals.days, activities, stress.alertFlag],
   );
 
+  const bioAge = useMemo(
+    () =>
+      calculateBiologicalAge({
+        profile,
+        vitals14d: vitals.days,
+        activities,
+        stress,
+      }),
+    [profile, vitals.days, activities, stress],
+  );
+
   const value: AppStateContextValue = {
     profile,
     updateProfile,
@@ -273,6 +318,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     stress,
     battery,
     readiness,
+    bioAge,
+    weightHistory,
+    logWeight,
     uiPrefs,
     setTab,
     toggleTheme,

@@ -3,16 +3,22 @@ import type {
   UiPrefs,
   UserProfile,
   Vitals14dSnapshot,
+  WeightEntry,
 } from '../../types/domain';
 import type { CustomTrainingPlan, TrainingConfig } from '../../types/training';
 import type { DailyStressSummary } from '../../types/stress';
-import { backupPayloadSchema, stressHistorySchema } from '../../types/schemas';
+import {
+  backupPayloadSchema,
+  stressHistorySchema,
+  weightHistorySchema,
+} from '../../types/schemas';
 import { kvStore } from './kvStore';
 
 export const STORAGE_KEYS = {
   PROFILE: 'edai_profile',
   VITALS_14D: 'edai_vitals_14d',
   STRESS_HISTORY: 'edai_stress_history',
+  WEIGHT_HISTORY: 'edai_weight_history',
   ACTIVITIES: 'edai_activities',
   TRAINING_CONFIG: 'edai_training_config',
   CUSTOM_PLANS: 'edai_custom_plans',
@@ -27,6 +33,8 @@ export const DEFAULT_PROFILE: UserProfile = {
   maxHr: 186,
   runningHrOffset: 8,
   weightKg: 72,
+  birthYear: 1974,
+  heightCm: 175,
 };
 
 export const DEFAULT_TRAINING_CONFIG: TrainingConfig = {
@@ -91,6 +99,24 @@ export const stressRepo = {
       .sort((a, b) => a.date.localeCompare(b.date))
       .slice(-14);
     writeJson(STORAGE_KEYS.STRESS_HISTORY, trimmed);
+  },
+};
+
+export const weightRepo = {
+  getAll(): WeightEntry[] {
+    const raw = readJson<unknown>(STORAGE_KEYS.WEIGHT_HISTORY, []);
+    const parsed = weightHistorySchema.safeParse(raw);
+    return parsed.success
+      ? [...parsed.data].sort((a, b) => a.date.localeCompare(b.date))
+      : [];
+  },
+  upsert(entry: WeightEntry): WeightEntry[] {
+    const current = this.getAll().filter((e) => e.date !== entry.date);
+    const next = [...current, entry]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-90);
+    writeJson(STORAGE_KEYS.WEIGHT_HISTORY, next);
+    return next;
   },
 };
 

@@ -5,8 +5,18 @@ export const userProfileSchema = z.object({
   maxHr: z.number().int().min(120).max(230),
   runningHrOffset: z.number().int().min(-10).max(25),
   weightKg: z.number().min(30).max(220),
+  birthYear: z.number().int().min(1925).max(2015),
+  heightCm: z.number().int().min(120).max(230),
+  targetWeightKg: z.number().min(35).max(200).optional(),
   geminiApiKey: z.string().optional(),
 });
+
+export const weightEntrySchema = z.object({
+  date: z.string(),
+  weightKg: z.number().min(30).max(220),
+});
+
+export const weightHistorySchema = z.array(weightEntrySchema);
 
 export const hrHistogramBinSchema = z.object({
   bpm: z.number().min(35).max(230),
