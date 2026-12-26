@@ -1,10 +1,11 @@
-import { Moon, Settings, Sun } from 'lucide-react';
+import { Moon, RefreshCw, Settings, Sun } from 'lucide-react';
 import { useAppState } from '../../state/AppStateContext';
 import { EdaiLogo } from '../brand/EdaiLogo';
 import { cn } from '../../utils/cn';
 
 export function Header() {
-  const { readiness, uiPrefs, toggleTheme, setSettingsOpen } = useAppState();
+  const { readiness, uiPrefs, toggleTheme, setSettingsOpen, isSyncingHealth, syncHealthConnect } =
+    useAppState();
 
   const dotColor =
     readiness.color === 'GREEN'
@@ -39,6 +40,17 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => void syncHealthConnect(true)}
+            disabled={isSyncingHealth}
+            aria-label="Sincronizza dati"
+            title="Sincronizza Health Connect / Garmin"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-50"
+          >
+            <RefreshCw className={cn('h-4 w-4', isSyncingHealth && 'animate-spin')} />
+          </button>
+
           <button
             type="button"
             onClick={toggleTheme}

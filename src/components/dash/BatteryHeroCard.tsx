@@ -5,7 +5,6 @@ import {
   BatteryCharging,
   Flame,
   Minus,
-  RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
 import { useAppState } from '../../state/AppStateContext';
@@ -21,8 +20,6 @@ export function BatteryHeroCard() {
     battery,
     readiness,
     stress,
-    isSyncingHealth,
-    syncHealthConnect,
     syncError,
     garminSyncNotice,
   } = useAppState();
@@ -69,22 +66,11 @@ export function BatteryHeroCard() {
 
   return (
     <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 shadow-sm">
-      <div className="mb-3 flex items-center justify-between">
-        <div>
-          <h1 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
-            Batteria Biologica
-          </h1>
-          <p className="text-xs text-zinc-500">{battery.summary}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => void syncHealthConnect(true)}
-          disabled={isSyncingHealth}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800 disabled:opacity-50"
-        >
-          <RefreshCw className={cn('h-3.5 w-3.5', isSyncingHealth && 'animate-spin')} />
-          Sync
-        </button>
+      <div className="mb-3">
+        <h1 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+          Batteria Biologica
+        </h1>
+        <p className="text-xs text-zinc-500">{battery.summary}</p>
       </div>
 
       {syncError && (
