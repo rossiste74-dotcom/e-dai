@@ -17,8 +17,15 @@ import {
 import { cn } from '../../utils/cn';
 
 export function BatteryHeroCard() {
-  const { battery, readiness, stress, isSyncingHealth, syncHealthConnect, syncError } =
-    useAppState();
+  const {
+    battery,
+    readiness,
+    stress,
+    isSyncingHealth,
+    syncHealthConnect,
+    syncError,
+    garminSyncNotice,
+  } = useAppState();
 
   const recoveryColor =
     battery.batteryStatus === 'OPTIMAL'
@@ -83,6 +90,12 @@ export function BatteryHeroCard() {
       {syncError && (
         <div className="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
           {syncError}
+        </div>
+      )}
+
+      {garminSyncNotice && (
+        <div className="mb-3 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-300">
+          {garminSyncNotice}
         </div>
       )}
 

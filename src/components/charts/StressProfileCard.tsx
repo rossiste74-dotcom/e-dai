@@ -24,8 +24,21 @@ function zoneBarClass(zone: StressZone): string {
 }
 
 export function StressProfileCard() {
-  const { stress } = useAppState();
+  const { stress, vitals } = useAppState();
   const [range, setRange] = useState<StressRange>('24h');
+
+  const vitalsByDate = useMemo(() => {
+    const map = new Map<string, (typeof vitals.days)[number]>();
+    for (const d of vitals.days) {
+      map.set(d.date, d);
+    }
+    return map;
+  }, [vitals.days]);
+
+  const todayVitals = vitalsByDate.get(stress.today.date) ?? vitals.today;
+  const garminStressToday = todayVitals?.externalStressAvg;
+  const garminDeltaToday =
+    garminStressToday !== undefined ? stress.today.avgScore - garminStressToday : null;
 
   const { buckets: recordedBuckets24h, lastRecordedHour } = useMemo(
     () => buildDiurnalProfileBuckets(stress.today),
@@ -117,16 +130,51 @@ export function StressProfileCard() {
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400 tabular-nums">
             <span>Fino alle <strong className="text-zinc-200">{String(lastRecordedHour).padStart(2, '0')}:00</strong></span>
-            <span>Media: <strong className="text-zinc-200">{stress.today.avgScore}</strong></span>
+            <span>e-Dai: <strong className="text-zinc-200">{stress.today.avgScore}</strong></span>
             <span>Picco: <strong className="text-zinc-200">{stress.today.peakScore}</strong></span>
             {stress.today.overnightScore !== undefined && (
               <span>Notte: <strong className="text-sky-400">{stress.today.overnightScore}</strong></span>
             )}
           </div>
+
+          {garminStressToday !== undefined && garminDeltaToday !== null && (
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-500/25 bg-sky-500/10 px-3 py-2 text-[11px] tabular-nums">
+              <span className="font-semibold text-sky-300">Confronto Garmin</span>
+              <div className="flex flex-wrap items-center gap-3 text-zinc-300">
+                <span>
+                  e-Dai <strong className="text-zinc-100">{stress.today.avgScore}</strong>
+                </span>
+                <span>
+                  Garmin <strong className="text-sky-300">{garminStressToday}</strong>
+                  {todayVitals?.externalStressPeak !== undefined && (
+                    <span className="text-zinc-400"> (max {todayVitals.externalStressPeak})</span>
+                  )}
+                </span>
+                <span
+                  className={cn(
+                    'rounded-md px-1.5 py-0.5 font-semibold',
+                    Math.abs(garminDeltaToday) <= 10
+                      ? 'bg-emerald-500/15 text-emerald-300'
+                      : Math.abs(garminDeltaToday) <= 20
+                        ? 'bg-amber-500/15 text-amber-300'
+                        : 'bg-rose-500/15 text-rose-300',
+                  )}
+                >
+                  Δ {garminDeltaToday > 0 ? `+${garminDeltaToday}` : garminDeltaToday} pt
+                </span>
+                {todayVitals?.bodyBatteryLow !== undefined &&
+                  todayVitals?.bodyBatteryHigh !== undefined && (
+                    <span className="text-zinc-400">
+                      BB <strong className="text-zinc-200">{todayVitals.bodyBatteryLow}–{todayVitals.bodyBatteryHigh}</strong>
+                    </span>
+                  )}
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <div>
-          <div className="flex h-28 items-end gap-1.5 rounded-xl bg-zinc-950/60 px-2 pt-3 pb-1">
+          <div className="flex h-32 items-end gap-1.5 rounded-xl bg-zinc-950/60 px-2 pt-3 pb-1">
             {historyDays.map((d) => {
               const total = Math.max(
                 1,
@@ -136,15 +184,21 @@ export function StressProfileCard() {
               const lowPct = (d.lowMinutes / total) * 100;
               const medPct = (d.mediumMinutes / total) * 100;
               const highPct = (d.highMinutes / total) * 100;
+              const garminAvg = vitalsByDate.get(d.date)?.externalStressAvg;
               return (
                 <div
                   key={d.date}
-                  className="flex h-full flex-1 flex-col items-center justify-end gap-1"
-                  title={`${d.date}: Media ${d.avgScore} (Picco ${d.peakScore})`}
+                  className="flex h-full flex-1 flex-col items-center justify-end gap-0.5"
+                  title={`${d.date}: e-Dai ${d.avgScore}${garminAvg !== undefined ? ` | Garmin ${garminAvg}` : ''} (Picco ${d.peakScore})`}
                 >
                   <span className="text-[9px] font-semibold text-zinc-400 tabular-nums">
                     {d.avgScore}
                   </span>
+                  {garminAvg !== undefined && (
+                    <span className="text-[8px] font-semibold text-sky-400 tabular-nums">
+                      G:{garminAvg}
+                    </span>
+                  )}
                   <div className="flex h-20 w-full flex-col overflow-hidden rounded-md bg-zinc-800">
                     <div className="bg-rose-500" style={{ height: `${highPct}%` }} />
                     <div className="bg-amber-400" style={{ height: `${medPct}%` }} />

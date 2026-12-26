@@ -13,11 +13,13 @@ export interface UserProfile {
   heightCm?: number;
   targetWeightKg?: number;
   geminiApiKey?: string;
+  garminPersonalApiKey?: string;
 }
 
 export interface WeightEntry {
   date: string; // YYYY-MM-DD
   weightKg: number;
+  source?: 'manual' | 'garmin';
 }
 
 export interface HrHistogramBin {
@@ -65,6 +67,12 @@ export interface DailyVitalsRecord {
   respiratoryRate?: number; // breaths/min
   steps?: number;
   sleep?: SleepDayRecord;
+  /** Native stress average from external wearable provider (e.g. Garmin 0-100), kept separate for comparison */
+  externalStressAvg?: number;
+  externalStressPeak?: number;
+  bodyBatteryHigh?: number;
+  bodyBatteryLow?: number;
+  dataSource?: 'health_connect' | 'garmin' | 'merged';
 }
 
 export interface Vitals14dSnapshot {

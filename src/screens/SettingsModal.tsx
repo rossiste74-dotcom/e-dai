@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Download, KeyRound, RefreshCw, Shield, Upload, X } from 'lucide-react';
+import { CheckCircle2, Download, KeyRound, RefreshCw, Shield, Upload, Watch, X } from 'lucide-react';
 import { useAppState } from '../state/AppStateContext';
 import { userProfileSchema } from '../types/schemas';
 import { exportBackupJson, importBackupJson } from '../services/storage/repositories';
 import { healthConnectService } from '../services/native/healthConnect';
 import { kvStore } from '../services/storage/kvStore';
+import { garminPersonalApiProvider } from '../services/providers/garminPersonalApi';
 
 export function SettingsModal() {
   const {
@@ -27,6 +28,11 @@ export function SettingsModal() {
     profile.targetWeightKg ? String(profile.targetWeightKg) : '',
   );
   const [geminiApiKey, setGeminiApiKey] = useState(profile.geminiApiKey ?? '');
+  const [garminPersonalApiKey, setGarminPersonalApiKey] = useState(
+    profile.garminPersonalApiKey ?? '',
+  );
+  const [testingGarmin, setTestingGarmin] = useState(false);
+  const [garminTestMsg, setGarminTestMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [backupInput, setBackupInput] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
@@ -43,6 +49,7 @@ export function SettingsModal() {
       heightCm: Number(heightCm),
       targetWeightKg: targetWeightKg.trim() ? Number(targetWeightKg) : undefined,
       geminiApiKey: geminiApiKey.trim() || undefined,
+      garminPersonalApiKey: garminPersonalApiKey.trim() || undefined,
     });
     if (!parsed.success) {
       setStatusMsg('Controlla i valori inseriti (FC, anno nascita 1925-2015, altezza 120-230 cm).');
@@ -50,6 +57,19 @@ export function SettingsModal() {
     }
     updateProfile(parsed.data);
     setStatusMsg('Profilo e impostazioni salvati.');
+  };
+
+  const handleTestGarmin = async () => {
+    const key = garminPersonalApiKey.trim();
+    if (!key) {
+      setGarminTestMsg({ ok: false, text: 'Inserisci prima la tua Garmin Personal API Key.' });
+      return;
+    }
+    setTestingGarmin(true);
+    setGarminTestMsg(null);
+    const res = await garminPersonalApiProvider.testConnection(key);
+    setGarminTestMsg({ ok: res.ok, text: res.message });
+    setTestingGarmin(false);
   };
 
   const handleExportBackup = () => {
@@ -197,6 +217,55 @@ export function SettingsModal() {
             />
             <p className="text-[11px] text-zinc-500">
               Inviata solo via header sicuro <code>x-goog-api-key</code>. Senza chiave resta attivo il Coach Offline.
+            </p>
+          </div>
+
+          {/* Garmin Connect Personal API */}
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                <Watch className="h-3.5 w-3.5 text-sky-400" />
+                Garmin Connect Personal API
+              </div>
+              {profile.garminPersonalApiKey && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+                  <CheckCircle2 className="h-3 w-3" /> Attiva
+                </span>
+              )}
+            </div>
+            <input
+              type="password"
+              value={garminPersonalApiKey}
+              onChange={(e) => setGarminPersonalApiKey(e.target.value)}
+              placeholder="Incolla la tua Garmin Personal API Key"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500"
+            />
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] text-zinc-500">
+                Importa HRV, Respiro, SpO2, Stress nativo, Body Battery, Sonno e Peso (attività da Health Connect).
+              </p>
+              <button
+                type="button"
+                disabled={testingGarmin || !garminPersonalApiKey.trim()}
+                onClick={() => void handleTestGarmin()}
+                className="shrink-0 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-1.5 text-[11px] font-semibold text-sky-300 disabled:opacity-40"
+              >
+                {testingGarmin ? 'Test...' : 'Testa'}
+              </button>
+            </div>
+            {garminTestMsg && (
+              <div
+                className={`rounded-xl border px-2.5 py-1.5 text-[11px] ${
+                  garminTestMsg.ok
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                }`}
+              >
+                {garminTestMsg.text}
+              </div>
+            )}
+            <p className="text-[10px] text-zinc-500">
+              Generala su Garmin Connect Web → Impostazioni Account → Personal API Key. Salvata solo in SQLCipher locale (esclusa dai backup JSON).
             </p>
           </div>
 

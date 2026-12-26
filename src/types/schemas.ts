@@ -9,11 +9,13 @@ export const userProfileSchema = z.object({
   heightCm: z.number().int().min(120).max(230),
   targetWeightKg: z.number().min(35).max(200).optional(),
   geminiApiKey: z.string().optional(),
+  garminPersonalApiKey: z.string().optional(),
 });
 
 export const weightEntrySchema = z.object({
   date: z.string(),
   weightKg: z.number().min(30).max(220),
+  source: z.enum(['manual', 'garmin']).optional(),
 });
 
 export const weightHistorySchema = z.array(weightEntrySchema);

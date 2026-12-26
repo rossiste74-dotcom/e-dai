@@ -118,6 +118,26 @@ export const weightRepo = {
     writeJson(STORAGE_KEYS.WEIGHT_HISTORY, next);
     return next;
   },
+  mergeExternal(incoming: WeightEntry[]): WeightEntry[] {
+    if (incoming.length === 0) return this.getAll();
+    const byDate = new Map<string, WeightEntry>();
+    for (const existing of this.getAll()) {
+      byDate.set(existing.date, existing);
+    }
+    for (const entry of incoming) {
+      const existing = byDate.get(entry.date);
+      // Never overwrite a manual user entry on the same date
+      if (existing && (existing.source ?? 'manual') === 'manual') {
+        continue;
+      }
+      byDate.set(entry.date, { ...entry, source: entry.source ?? 'garmin' });
+    }
+    const next = Array.from(byDate.values())
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-90);
+    writeJson(STORAGE_KEYS.WEIGHT_HISTORY, next);
+    return next;
+  },
 };
 
 export const activitiesRepo = {
@@ -219,11 +239,23 @@ export const flagsRepo = {
 };
 
 export function exportBackupJson(): string {
+  const entries = kvStore.getAllEntries();
+  // Strip sensitive API keys from plaintext JSON exports
+  if (entries[STORAGE_KEYS.PROFILE]) {
+    try {
+      const parsed = JSON.parse(entries[STORAGE_KEYS.PROFILE]) as Record<string, unknown>;
+      delete parsed.geminiApiKey;
+      delete parsed.garminPersonalApiKey;
+      entries[STORAGE_KEYS.PROFILE] = JSON.stringify(parsed);
+    } catch {
+      // keep as-is if unparseable
+    }
+  }
   const payload = {
     version: 1 as const,
     exportedAt: new Date().toISOString(),
     app: 'e-Dai' as const,
-    data: kvStore.getAllEntries(),
+    data: entries,
   };
   return JSON.stringify(payload, null, 2);
 }

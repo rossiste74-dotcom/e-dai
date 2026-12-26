@@ -36,6 +36,8 @@ import {
 } from '../services/engines/bioAgeEngine';
 import { healthConnectService } from '../services/native/healthConnect';
 import { calculateClassicTrimp } from '../services/engines/trimp';
+import { garminPersonalApiProvider } from '../services/providers/garminPersonalApi';
+import { mergeVitalsSnapshots } from '../services/providers/mergeVitals';
 
 interface AppStateContextValue {
   profile: UserProfile;
@@ -64,6 +66,7 @@ interface AppStateContextValue {
   healthConnected: boolean;
   isSyncingHealth: boolean;
   syncError: string | null;
+  garminSyncNotice: string | null;
   syncHealthConnect: (interactive?: boolean) => Promise<void>;
   activePlayerSession: WorkoutSession | null;
   openPlayer: (session: WorkoutSession) => void;
@@ -102,6 +105,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   );
   const [isSyncingHealth, setIsSyncingHealth] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [garminSyncNotice, setGarminSyncNotice] = useState<string | null>(null);
   const [activePlayerSession, setActivePlayerSession] = useState<WorkoutSession | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [tickMinute, setTickMinute] = useState(0);
@@ -121,32 +125,80 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     async (interactive = false) => {
       setIsSyncingHealth(true);
       setSyncError(null);
+      setGarminSyncNotice(null);
       try {
-        const res = await healthConnectService.syncAll(profile, activities);
-        if (res.permissionsRequired) {
-          setSyncError('Concedi i permessi in Health Connect per sincronizzare i dati.');
-          if (interactive) {
-            await healthConnectService.openSettings();
+        let baseDays = vitals.days;
+        let hcError: string | null = null;
+
+        try {
+          const res = await healthConnectService.syncAll(profile, activities);
+          if (res.permissionsRequired) {
+            hcError = 'Concedi i permessi in Health Connect per sincronizzare i dati.';
+            if (interactive) {
+              await healthConnectService.openSettings();
+            }
+          } else {
+            if (res.vitals.days.length > 0) {
+              baseDays = res.vitals.days;
+            }
+            if (res.newActivities.length > 0) {
+              const mergedActs = activitiesRepo.upsertMany(res.newActivities);
+              setActivities(mergedActs);
+            }
+            flagsRepo.setHealthConnected(true);
+            setHealthConnected(true);
           }
-          return;
+        } catch (err) {
+          hcError =
+            err instanceof Error ? err.message : 'Errore sincronizzazione Health Connect';
         }
-        if (res.vitals.days.length > 0) {
-          vitalsRepo.save(res.vitals);
-          setVitals(res.vitals);
+
+        // Enrich with pluggable external biometrics provider (Garmin Personal API) if configured
+        let finalVitals =
+          baseDays.length > 0
+            ? mergeVitalsSnapshots(baseDays, [], 30)
+            : vitals;
+
+        if (garminPersonalApiProvider.isConfigured(profile)) {
+          try {
+            const garminRes = await garminPersonalApiProvider.fetchLastDays(profile, 14);
+            if (garminRes.days.length > 0) {
+              finalVitals = mergeVitalsSnapshots(baseDays, garminRes.days, 30);
+            }
+            if (garminRes.weights.length > 0) {
+              const nextWeights = weightRepo.mergeExternal(garminRes.weights);
+              setWeightHistory(nextWeights);
+              const latest = nextWeights[nextWeights.length - 1];
+              if (latest && latest.weightKg !== profile.weightKg) {
+                const updatedProfile = { ...profile, weightKg: latest.weightKg };
+                profileRepo.save(updatedProfile);
+                setProfile(updatedProfile);
+              }
+            }
+            setGarminSyncNotice(
+              `Garmin sincronizzato (${garminRes.days.length}gg biometria${garminRes.weights.length > 0 ? `, ${garminRes.weights.length} pesate` : ''}).`,
+            );
+          } catch (gErr) {
+            const msg = gErr instanceof Error ? gErr.message : 'Errore sync Garmin';
+            setGarminSyncNotice(`Garmin: ${msg}`);
+          }
         }
-        if (res.newActivities.length > 0) {
-          const merged = activitiesRepo.upsertMany(res.newActivities);
-          setActivities(merged);
+
+        if (finalVitals.days.length > 0) {
+          vitalsRepo.save(finalVitals);
+          setVitals(finalVitals);
         }
-        flagsRepo.setHealthConnected(true);
-        setHealthConnected(true);
-      } catch (err) {
-        setSyncError(err instanceof Error ? err.message : 'Errore sincronizzazione Health Connect');
+
+        if (hcError && !garminPersonalApiProvider.isConfigured(profile)) {
+          setSyncError(hcError);
+        } else if (hcError) {
+          setSyncError(hcError);
+        }
       } finally {
         setIsSyncingHealth(false);
       }
     },
-    [activities, profile],
+    [activities, profile, vitals],
   );
 
   // Initial sync on first launch if vitals empty
@@ -336,6 +388,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     healthConnected,
     isSyncingHealth,
     syncError,
+    garminSyncNotice,
     syncHealthConnect,
     activePlayerSession,
     openPlayer: setActivePlayerSession,
