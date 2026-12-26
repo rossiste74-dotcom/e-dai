@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildDiurnalProfileBuckets,
   buildStressAnalysis14d,
   calculateDailyStress,
   classifyStressZone,
@@ -113,5 +114,30 @@ describe('stressEngine (Garmin-style ANS Stress)', () => {
     const baseline = computeStressBaseline(vitals, 54);
     expect(detectIllnessOrOverreaching(analysis.history14d, vitals, baseline)).toBe('illness_risk');
     expect(mapRawStressToScore(0.35)).toBe(50);
+  });
+
+  it('caps 24h diurnal profile at the current recorded hour for today without future hours', () => {
+    const now = new Date(2026, 11, 26, 12, 26, 0); // 2026-12-26 12:26 local
+    const todaySummary = {
+      date: '2026-12-26',
+      avgScore: 38,
+      peakScore: 56,
+      restMinutes: 400,
+      lowMinutes: 700,
+      mediumMinutes: 300,
+      highMinutes: 40,
+      overnightScore: 22,
+      tier: 'tier2_daily' as const,
+      alertFlag: 'none' as const,
+    };
+
+    const res = buildDiurnalProfileBuckets(todaySummary, now);
+    expect(res.lastRecordedHour).toBe(12);
+    expect(res.buckets).toHaveLength(13); // 00:00..12:00
+    expect(res.buckets[res.buckets.length - 1].timestamp).toBe('2026-12-26T12:00:00');
+
+    const pastRes = buildDiurnalProfileBuckets({ ...todaySummary, date: '2026-12-25' }, now);
+    expect(pastRes.lastRecordedHour).toBe(23);
+    expect(pastRes.buckets).toHaveLength(24);
   });
 });

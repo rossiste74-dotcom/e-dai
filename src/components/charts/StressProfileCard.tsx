@@ -27,10 +27,24 @@ export function StressProfileCard() {
   const { stress } = useAppState();
   const [range, setRange] = useState<StressRange>('24h');
 
-  const buckets24h = useMemo(
+  const { buckets: recordedBuckets24h, lastRecordedHour } = useMemo(
     () => buildDiurnalProfileBuckets(stress.today),
     [stress.today],
   );
+
+  const hourlySlots24h = useMemo(() => {
+    const byHour = new Map<number, (typeof recordedBuckets24h)[number]>();
+    for (const b of recordedBuckets24h) {
+      const hh = Number(b.timestamp.slice(11, 13));
+      if (Number.isFinite(hh) && hh >= 0 && hh < 24) {
+        byHour.set(hh, b);
+      }
+    }
+    return Array.from({ length: 24 }, (_, hour) => ({
+      hour,
+      bucket: byHour.get(hour) ?? null,
+    }));
+  }, [recordedBuckets24h]);
 
   const historyDays = useMemo(() => {
     const count = range === '7d' ? 7 : 14;
@@ -72,29 +86,38 @@ export function StressProfileCard() {
       {range === '24h' ? (
         <div>
           <div className="relative flex h-28 items-end gap-[2px] rounded-xl bg-zinc-950/60 px-1.5 pt-3 pb-1">
-            {buckets24h.map((b, idx) => (
+            {hourlySlots24h.map(({ hour, bucket }) => (
               <div
-                key={b.timestamp}
-                title={`${b.timestamp.slice(11, 16)} • Stress ${b.score}${b.isSleepWindow ? ' (Sonno)' : ''}`}
+                key={hour}
+                title={
+                  bucket
+                    ? `${String(hour).padStart(2, '0')}:00 • Stress ${bucket.score}${bucket.isSleepWindow ? ' (Sonno)' : ''}`
+                    : `${String(hour).padStart(2, '0')}:00 • Non ancora registrato`
+                }
                 className={cn(
                   'relative flex h-full flex-1 items-end rounded-sm',
-                  b.isSleepWindow && 'bg-indigo-500/15',
+                  bucket?.isSleepWindow && 'bg-indigo-500/15',
                 )}
               >
-                <div
-                  className={cn('w-full rounded-t-sm transition-all', zoneBarClass(b.zone))}
-                  style={{ height: `${Math.max(6, b.score)}%` }}
-                />
-                {idx % 6 === 0 && (
+                {bucket ? (
+                  <div
+                    className={cn('w-full rounded-t-sm transition-all', zoneBarClass(bucket.zone))}
+                    style={{ height: `${Math.max(6, bucket.score)}%` }}
+                  />
+                ) : (
+                  <div className="h-[2px] w-full rounded-full bg-zinc-800/60" />
+                )}
+                {hour % 6 === 0 && (
                   <span className="pointer-events-none absolute -bottom-4 left-0 text-[9px] text-zinc-500">
-                    {String(idx).padStart(2, '0')}h
+                    {String(hour).padStart(2, '0')}h
                   </span>
                 )}
               </div>
             ))}
           </div>
-          <div className="mt-5 flex items-center justify-between text-[11px] text-zinc-400 tabular-nums">
-            <span>Media 24h: <strong className="text-zinc-200">{stress.today.avgScore}</strong></span>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400 tabular-nums">
+            <span>Fino alle <strong className="text-zinc-200">{String(lastRecordedHour).padStart(2, '0')}:00</strong></span>
+            <span>Media: <strong className="text-zinc-200">{stress.today.avgScore}</strong></span>
             <span>Picco: <strong className="text-zinc-200">{stress.today.peakScore}</strong></span>
             {stress.today.overnightScore !== undefined && (
               <span>Notte: <strong className="text-sky-400">{stress.today.overnightScore}</strong></span>

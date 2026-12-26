@@ -12,14 +12,14 @@ function SportIcon({ discipline }: { discipline: ActivityRecord['discipline'] })
 }
 
 export function ActivityFeed() {
-  const { activities, battery, profile } = useAppState();
+  const { activities, vitals, profile } = useAppState();
   const [analyses, setAnalyses] = useState<Record<string, WorkoutAiAnalysis>>({});
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
   const handleAnalyze = async (act: ActivityRecord) => {
     setLoadingId(act.id);
     try {
-      const res = await analyzeWorkout(act, activities, battery, profile);
+      const res = await analyzeWorkout(act, activities, vitals.days, profile);
       setAnalyses((prev) => ({ ...prev, [act.id]: res }));
     } finally {
       setLoadingId(null);

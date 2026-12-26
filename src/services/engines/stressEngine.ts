@@ -391,17 +391,32 @@ export function detectIllnessOrOverreaching(
 }
 
 /**
- * Costruisce una serie 24h a blocchi da 60 min (per visualizzazione Garmin-style quando mancano
- * campioni grezzi Tier 1, preservando comunque il profilo sonno + giornata).
+ * Costruisce una serie 24h a blocchi orari fino all'ultima ora registrata.
+ * Se il giorno è oggi, interrompe i dati all'ora corrente (non genera ore future).
  */
-export function buildDiurnalProfileBuckets(day: DailyStressSummary): StressBucket[] {
-  if (day.buckets && day.buckets.length > 0) return day.buckets;
+export function buildDiurnalProfileBuckets(
+  day: DailyStressSummary,
+  now: Date = new Date(),
+): { buckets: StressBucket[]; lastRecordedHour: number } {
+  const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const isToday = day.date === localToday;
+  const currentHour = now.getHours();
 
+  if (day.buckets && day.buckets.length > 0) {
+    const filtered = isToday
+      ? day.buckets.filter((b) => new Date(b.timestamp).getTime() <= now.getTime())
+      : day.buckets;
+    const lastTs = filtered[filtered.length - 1]?.timestamp;
+    const lastHour = lastTs ? new Date(lastTs).getHours() : isToday ? currentHour : 23;
+    return { buckets: filtered, lastRecordedHour: lastHour };
+  }
+
+  const maxHour = isToday ? currentHour : 23;
   const buckets: StressBucket[] = [];
   const baseDate = day.date;
   const overnight = day.overnightScore ?? Math.max(12, day.avgScore - 14);
 
-  for (let hour = 0; hour < 24; hour++) {
+  for (let hour = 0; hour <= maxHour; hour++) {
     const isSleep = hour >= 0 && hour < 7;
     const wave = Math.sin(((hour - 7) / 17) * Math.PI);
     const raw = isSleep
@@ -418,7 +433,7 @@ export function buildDiurnalProfileBuckets(day: DailyStressSummary): StressBucke
       isSleepWindow: isSleep,
     });
   }
-  return buckets;
+  return { buckets, lastRecordedHour: maxHour };
 }
 
 export function buildStressAnalysis14d(params: {
