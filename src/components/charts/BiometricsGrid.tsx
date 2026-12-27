@@ -6,6 +6,23 @@ export function BiometricsGrid() {
   const days = vitals.days.slice(-14);
   const latest = vitals.today ?? days[days.length - 1];
 
+  const findLatest = <K extends 'rhr' | 'hrvRmssd' | 'spo2' | 'respiratoryRate'>(
+    key: K,
+  ): { value: number | undefined; date: string | undefined } => {
+    for (let i = days.length - 1; i >= 0; i--) {
+      const val = days[i][key];
+      if (typeof val === 'number' && Number.isFinite(val)) {
+        return { value: val, date: days[i].date };
+      }
+    }
+    return { value: latest?.[key], date: latest?.date };
+  };
+
+  const latestRhr = findLatest('rhr');
+  const latestHrv = findLatest('hrvRmssd');
+  const latestSpo2 = findLatest('spo2');
+  const latestResp = findLatest('respiratoryRate');
+
   const rhrValues = days.map((d) => d.rhr).filter((v): v is number => typeof v === 'number');
   const hrvValues = days.map((d) => d.hrvRmssd).filter((v): v is number => typeof v === 'number');
   const rhrAvg = rhrValues.length ? Math.round(rhrValues.reduce((a, b) => a + b, 0) / rhrValues.length) : null;
@@ -20,13 +37,18 @@ export function BiometricsGrid() {
   const sleepDays = days.slice(-7);
   const maxSleep = Math.max(480, ...sleepDays.map((d) => d.sleep?.totalMinutes ?? 0));
 
-  const spo2Alert = typeof latest?.spo2 === 'number' && latest.spo2 < 95;
+  const spo2Alert = typeof latestSpo2.value === 'number' && latestSpo2.value < 95;
+  const hasGarminData = days.some((d) => d.dataSource === 'garmin' || d.dataSource === 'merged');
+  const formatShortDate = (iso?: string) =>
+    iso && iso !== latest?.date ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : null;
 
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-zinc-200">Biometria 14 giorni</h2>
-        <span className="text-[11px] text-zinc-500">Health Connect</span>
+        <span className="text-[11px] text-zinc-500">
+          {hasGarminData ? 'Health Connect + Garmin' : 'Health Connect'}
+        </span>
       </div>
 
       {/* RHR & HRV */}
@@ -38,10 +60,10 @@ export function BiometricsGrid() {
           </div>
           <div className="flex gap-3 text-xs tabular-nums">
             <span className="text-rose-400">
-              RHR <strong>{latest?.rhr ?? '--'}</strong> bpm {rhrAvg ? `(base ${rhrAvg})` : ''}
+              RHR <strong>{latestRhr.value ?? '--'}</strong> bpm {rhrAvg ? `(base ${rhrAvg})` : ''}
             </span>
             <span className="text-emerald-400">
-              HRV <strong>{latest?.hrvRmssd ?? '--'}</strong> ms {hrvAvg ? `(base ${hrvAvg})` : ''}
+              HRV <strong>{latestHrv.value ?? '--'}</strong> ms {hrvAvg ? `(base ${hrvAvg})` : ''}
             </span>
           </div>
         </div>
@@ -164,15 +186,25 @@ export function BiometricsGrid() {
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-zinc-950/70 p-2.5">
-              <div className="text-[11px] text-zinc-400">SpO2</div>
+              <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                <span>SpO2</span>
+                {formatShortDate(latestSpo2.date) && (
+                  <span className="text-[10px] text-zinc-500">{formatShortDate(latestSpo2.date)}</span>
+                )}
+              </div>
               <div className="mt-0.5 text-xl font-bold tabular-nums text-cyan-400">
-                {latest?.spo2 ?? '--'}%
+                {latestSpo2.value ?? '--'}%
               </div>
             </div>
             <div className="rounded-xl bg-zinc-950/70 p-2.5">
-              <div className="text-[11px] text-zinc-400">Freq. Resp.</div>
+              <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                <span>Freq. Resp.</span>
+                {formatShortDate(latestResp.date) && (
+                  <span className="text-[10px] text-zinc-500">{formatShortDate(latestResp.date)}</span>
+                )}
+              </div>
               <div className="mt-0.5 text-xl font-bold tabular-nums text-zinc-100">
-                {latest?.respiratoryRate ?? '--'}
+                {latestResp.value ?? '--'}
                 <span className="ml-0.5 text-xs font-normal text-zinc-400">rpm</span>
               </div>
             </div>

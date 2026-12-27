@@ -244,6 +244,63 @@ export function parseGarminStressPayload(
   return out;
 }
 
+function extractRespirationFromObj(obj: Record<string, unknown>): number | undefined {
+  const nested =
+    obj.respiration && typeof obj.respiration === 'object'
+      ? (obj.respiration as Record<string, unknown>)
+      : null;
+
+  const candidates = [
+    num(obj.avgWakingRespirationValue),
+    num(obj.latestRespirationValue),
+    num(obj.averageRespirationValue),
+    num(obj.avgSleepRespirationValue),
+    num(obj.avgRespirationValue),
+    nested ? num(nested.avgValue) : undefined,
+    nested ? num(nested.avgWakingRespirationValue) : undefined,
+    nested ? num(nested.latestRespirationValue) : undefined,
+    nested ? num(nested.averageRespirationValue) : undefined,
+    nested ? num(nested.avgSleepRespirationValue) : undefined,
+    nested ? num(nested.avgRespirationValue) : undefined,
+  ];
+
+  for (const val of candidates) {
+    if (val !== undefined && val >= 6 && val <= 40) {
+      return Number(val.toFixed(1));
+    }
+  }
+
+  // Fallback: compute mean from respirationValuesArray [[ts, val], ...] if present
+  const arrRaw = obj.respirationValuesArray ?? nested?.respirationValuesArray;
+  if (Array.isArray(arrRaw)) {
+    const vals = (arrRaw as unknown[])
+      .map((pair) => (Array.isArray(pair) ? num(pair[1]) : undefined))
+      .filter((v): v is number => v !== undefined && v >= 6 && v <= 40);
+    if (vals.length > 0) {
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      return Number(avg.toFixed(1));
+    }
+  }
+
+  const hi = num(obj.highestRespirationValue) ?? (nested ? num(nested.highestRespirationValue) : undefined);
+  const lo = num(obj.lowestRespirationValue) ?? (nested ? num(nested.lowestRespirationValue) : undefined);
+  if (hi !== undefined && lo !== undefined && hi >= 6 && lo >= 6 && hi <= 45) {
+    return Number(((hi + lo) / 2).toFixed(1));
+  }
+
+  return undefined;
+}
+
+export function parseGarminRespirationPayload(payload: unknown): number | undefined {
+  if (!payload || typeof payload !== 'object') return undefined;
+  const rows = asRecordList(payload, ['respirationSummaries', 'dailyRespiration']);
+  for (const row of rows) {
+    const val = extractRespirationFromObj(row);
+    if (val !== undefined) return val;
+  }
+  return undefined;
+}
+
 export function parseGarminDailySummariesPayload(
   payload: unknown,
 ): Map<
@@ -274,20 +331,19 @@ export function parseGarminDailySummariesPayload(
     if (!date) continue;
     const rhr = num(row.restingHeartRate) ?? num(row.restingHeartRateInBeatsPerMinute);
     const steps = num(row.totalSteps) ?? num(row.steps);
-    const resp =
-      num(row.avgWakingRespirationValue) ??
-      num(row.latestRespirationValue) ??
-      num(row.averageRespirationValue) ??
-      num(row.avgSleepRespirationValue);
-    const spo2 = num(row.averageSpo2) ?? num(row.latestSpo2);
+    const resp = extractRespirationFromObj(row);
+    const spo2 =
+      num(row.averageSpo2) ??
+      num(row.averageSpO2) ??
+      num(row.latestSpo2) ??
+      num(row.latestSpO2);
     const stressAvg = num(row.averageStressLevel) ?? num(row.overallStressLevel);
     const stressPeak = num(row.maxStressLevel);
 
     out.set(date, {
       rhr: rhr && rhr >= 30 && rhr <= 120 ? Math.round(rhr) : undefined,
       steps: steps !== undefined && steps >= 0 ? Math.round(steps) : undefined,
-      respiratoryRate:
-        resp && resp >= 6 && resp <= 40 ? Number(resp.toFixed(1)) : undefined,
+      respiratoryRate: resp,
       spo2: spo2 && spo2 >= 70 && spo2 <= 100 ? Math.round(spo2) : undefined,
       externalStressAvg:
         stressAvg !== undefined && stressAvg >= 0 && stressAvg <= 100
@@ -330,8 +386,14 @@ export function parseGarminBodyBatteryPayload(
   return out;
 }
 
-export function parseGarminSleepPayload(payload: unknown): Map<string, SleepDayRecord> {
-  const out = new Map<string, SleepDayRecord>();
+export interface ParsedGarminSleepDay {
+  sleep: SleepDayRecord;
+  respiratoryRate?: number;
+  spo2?: number;
+}
+
+export function parseGarminSleepPayload(payload: unknown): Map<string, ParsedGarminSleepDay> {
+  const out = new Map<string, ParsedGarminSleepDay>();
   const rows = asRecordList(payload, ['dailySleepDTOs', 'sleepSummaries', 'dailySleep']);
   for (const row of rows) {
     const dto =
@@ -364,17 +426,30 @@ export function parseGarminSleepPayload(payload: unknown): Map<string, SleepDayR
         ? num(((dto.sleepScores as Record<string, unknown>).overall as Record<string, unknown>).value)
         : undefined;
 
+    const sleepResp = extractRespirationFromObj(dto) ?? extractRespirationFromObj(row);
+    const sleepSpo2 =
+      num(dto.averageSpO2Value) ??
+      num(dto.averageSpo2Value) ??
+      num(row.averageSpO2Value);
+
     out.set(date, {
-      date,
-      totalMinutes,
-      deepMinutes,
-      remMinutes,
-      lightMinutes,
-      awakeMinutes,
-      qualityScore:
-        garminScore !== undefined && garminScore >= 20 && garminScore <= 100
-          ? Math.round(garminScore)
-          : computeSleepQualityScore(totalMinutes, deepMinutes, remMinutes, awakeMinutes),
+      sleep: {
+        date,
+        totalMinutes,
+        deepMinutes,
+        remMinutes,
+        lightMinutes,
+        awakeMinutes,
+        qualityScore:
+          garminScore !== undefined && garminScore >= 20 && garminScore <= 100
+            ? Math.round(garminScore)
+            : computeSleepQualityScore(totalMinutes, deepMinutes, remMinutes, awakeMinutes),
+      },
+      respiratoryRate: sleepResp,
+      spo2:
+        sleepSpo2 !== undefined && sleepSpo2 >= 70 && sleepSpo2 <= 100
+          ? Math.round(sleepSpo2)
+          : undefined,
     });
   }
   return out;
@@ -553,30 +628,73 @@ export const garminPersonalApiProvider: ExternalBiometricsProvider = {
 
       if (sleepRes.status === 'fulfilled') {
         for (const [date, sl] of parseGarminSleepPayload(sleepRes.value)) {
-          ensureDay(date).sleep = sl;
+          const day = ensureDay(date);
+          day.sleep = sl.sleep;
+          if (day.respiratoryRate === undefined && sl.respiratoryRate !== undefined) {
+            day.respiratoryRate = sl.respiratoryRate;
+          }
+          if (day.spo2 === undefined && sl.spo2 !== undefined) {
+            day.spo2 = sl.spo2;
+          }
         }
       }
     }
 
-    // SpO2 acclimation for today and yesterday (lightweight)
-    const spo2Dates = [0, 1].map((offset) => {
+    // SpO2, single-day usersummary, and dedicated respiration fallback for today & yesterday
+    const recentDates = [0, 1, 2].map((offset) => {
       const d = new Date(now);
       d.setDate(now.getDate() - offset);
       return asIsoDate(d);
     });
-    const spo2Results = await Promise.allSettled(
-      spo2Dates.map((date) =>
+
+    const recentExtraCalls = await Promise.allSettled([
+      ...recentDates.slice(0, 2).map((date) =>
         garminGet(apiKey, `/wellness-service/wellness/daily/spo2acclimation/${date}`).then(
-          (data) => ({ date, data }),
+          (data) => ({ kind: 'spo2' as const, date, data }),
         ),
       ),
-    );
-    for (const r of spo2Results) {
-      if (r.status === 'fulfilled' && r.value.data && typeof r.value.data === 'object') {
-        const obj = r.value.data as Record<string, unknown>;
+      ...recentDates.map((date) =>
+        garminGet(apiKey, `/usersummary-service/usersummary/daily?calendarDate=${date}`).then(
+          (data) => ({ kind: 'daily' as const, date, data }),
+        ),
+      ),
+      ...recentDates.slice(0, 2).map((date) =>
+        garminGet(apiKey, `/wellness-service/wellness/daily/respiration/${date}`).then(
+          (data) => ({ kind: 'resp' as const, date, data }),
+        ),
+      ),
+    ]);
+
+    for (const r of recentExtraCalls) {
+      if (r.status !== 'fulfilled') continue;
+      const { kind, date, data } = r.value;
+      if (kind === 'spo2' && data && typeof data === 'object') {
+        const obj = data as Record<string, unknown>;
         const val = num(obj.averageSpO2) ?? num(obj.averageSpo2) ?? num(obj.latestSpO2);
         if (val !== undefined && val >= 70 && val <= 100) {
-          ensureDay(r.value.date).spo2 = Math.round(val);
+          ensureDay(date).spo2 = Math.round(val);
+        }
+      } else if (kind === 'daily') {
+        for (const [dKey, s] of parseGarminDailySummariesPayload(data)) {
+          const day = ensureDay(dKey || date);
+          if (day.rhr === undefined && s.rhr !== undefined) day.rhr = s.rhr;
+          if (day.steps === undefined && s.steps !== undefined) day.steps = s.steps;
+          if (s.respiratoryRate !== undefined) day.respiratoryRate = s.respiratoryRate;
+          if (day.spo2 === undefined && s.spo2 !== undefined) day.spo2 = s.spo2;
+          if (day.externalStressAvg === undefined && s.externalStressAvg !== undefined) {
+            day.externalStressAvg = s.externalStressAvg;
+          }
+          if (day.externalStressPeak === undefined && s.externalStressPeak !== undefined) {
+            day.externalStressPeak = s.externalStressPeak;
+          }
+        }
+      } else if (kind === 'resp') {
+        const respVal = parseGarminRespirationPayload(data);
+        if (respVal !== undefined) {
+          const day = ensureDay(date);
+          if (day.respiratoryRate === undefined) {
+            day.respiratoryRate = respVal;
+          }
         }
       }
     }

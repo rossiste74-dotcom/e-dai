@@ -175,8 +175,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
                 setProfile(updatedProfile);
               }
             }
+            const metricTags: string[] = [];
+            if (garminRes.days.some((d) => d.hrvRmssd !== undefined)) metricTags.push('HRV');
+            if (garminRes.days.some((d) => d.respiratoryRate !== undefined)) metricTags.push('Respiro');
+            if (garminRes.days.some((d) => d.spo2 !== undefined)) metricTags.push('SpO2');
+            if (garminRes.days.some((d) => d.externalStressAvg !== undefined)) metricTags.push('Stress');
+            if (garminRes.weights.length > 0) metricTags.push('Peso');
             setGarminSyncNotice(
-              `Garmin sincronizzato (${garminRes.days.length}gg biometria${garminRes.weights.length > 0 ? `, ${garminRes.weights.length} pesate` : ''}).`,
+              `Garmin sincronizzato (${garminRes.days.length}gg${metricTags.length > 0 ? `: ${metricTags.join(', ')}` : ''}).`,
             );
           } catch (gErr) {
             const msg = gErr instanceof Error ? gErr.message : 'Errore sync Garmin';

@@ -4,6 +4,7 @@ import {
   parseGarminBodyBatteryPayload,
   parseGarminDailySummariesPayload,
   parseGarminHrvPayload,
+  parseGarminRespirationPayload,
   parseGarminSleepPayload,
   parseGarminStressPayload,
   parseGarminWeightPayload,
@@ -65,16 +66,38 @@ describe('Garmin Personal API parsers', () => {
           remSleepSeconds: 5400,
           lightSleepSeconds: 14400,
           awakeSleepSeconds: 1200,
+          averageRespirationValue: 13.8,
+          averageSpO2Value: 97,
           sleepScores: { overall: { value: 84 } },
         },
       },
     ]);
     expect(sleep.get('2026-12-25')).toMatchObject({
-      totalMinutes: 440,
-      deepMinutes: 90,
-      remMinutes: 90,
-      qualityScore: 84,
+      sleep: {
+        totalMinutes: 440,
+        deepMinutes: 90,
+        remMinutes: 90,
+        qualityScore: 84,
+      },
+      respiratoryRate: 13.8,
+      spo2: 97,
     });
+
+    const nestedSummary = parseGarminDailySummariesPayload([
+      {
+        calendarDate: '2026-12-26',
+        respiration: { avgValue: 14.6 },
+      },
+    ]);
+    expect(nestedSummary.get('2026-12-26')?.respiratoryRate).toBe(14.6);
+
+    const respArray = parseGarminRespirationPayload({
+      respirationValuesArray: [
+        [1700000000000, 14],
+        [1700000120000, 16],
+      ],
+    });
+    expect(respArray).toBe(15);
 
     const weights = parseGarminWeightPayload({
       dailyWeightSummaries: [
