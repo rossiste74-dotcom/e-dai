@@ -44,7 +44,16 @@ export interface DrylandExercise {
   variants: Record<ExerciseVariantKey, ExerciseVariant>;
 }
 
-export type RoutineCategory = 'tabata' | 'circuit' | 'advanced' | 'cycling_strength' | 'tai_chi';
+export type RoutineCategory =
+  | 'skills_isometrics'
+  | 'mobility_ageing'
+  | 'micro_snack'
+  | 'hybrid_race'
+  | 'tabata'
+  | 'circuit'
+  | 'advanced'
+  | 'cycling_strength'
+  | 'tai_chi';
 
 export interface TabataRoutine {
   id: string;

@@ -270,17 +270,17 @@ export function buildDailyRecommendation(params: {
     let reason = 'Equilibrio ottimale tra stabilità del core e carico metabolico.';
 
     if (readiness.color === 'RED' || battery.batteryStatus === 'CRITICAL_FATIGUE') {
-      routine = TABATA_ROUTINES.find((r) => r.id === 'tabata_cycling_mobility_flow')!;
-      reason = 'Semaforo rosso / batteria critica: focus su mobilità attiva e sblocco articolare.';
+      routine = TABATA_ROUTINES.find((r) => r.id === 'mobility_hips_spine_flow')!;
+      reason = 'Semaforo rosso / batteria critica: Mobility Flow per sblocco anche, colonna e scarico.';
     } else if (recentSameDiscipline || readiness.color === 'YELLOW') {
-      routine = TABATA_ROUTINES.find((r) => r.id === 'tabata_cycling_core_shield')!;
-      reason = 'Fatica residua o carico recente: scelta una routine core/postura a basso impatto.';
+      routine = TABATA_ROUTINES.find((r) => r.id === 'skill_scapular_control')!;
+      reason = 'Recupero attivo: stabilità scapolare, leve e skill leggere senza accumulare fatica.';
     } else if (battery.reactivity === 'PEAK') {
-      routine = TABATA_ROUTINES.find((r) => r.id === 'tabata_a_forza_massa')!;
-      reason = 'Batteria al picco e recupero ottimale: seduta ad alta densità di forza.';
+      routine = TABATA_ROUTINES.find((r) => r.id === 'hybrid_hyrox_bodyweight')!;
+      reason = 'Batteria al picco e recupero ottimale: seduta ibrida stile gara ad alta densità.';
     } else if (battery.reactivity === 'DETRAINING') {
-      routine = TABATA_ROUTINES.find((r) => r.id === 'circuit_amrap_15_20')!;
-      reason = 'Ripresa graduale dopo pausa: circuito fluido total-body per riattivare il metabolismo.';
+      routine = TABATA_ROUTINES.find((r) => r.id === 'micro_power_booster_12m')!;
+      reason = 'Ripresa graduale: micro-workout da 12 minuti per riattivare costanza e metabolismo.';
     }
 
     const baseSession = buildWorkoutSessionFromRoutine(routine, equipmentMode);

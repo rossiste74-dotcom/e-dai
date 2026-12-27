@@ -169,7 +169,20 @@ export function BodyweightScreen() {
         <section className="space-y-3">
           {activeMode !== 'tai_chi' && (
             <div className="flex gap-1.5 overflow-x-auto pb-1">
-              {(['all', 'tabata', 'circuit', 'advanced', 'cycling_strength'] as const).map((cat) => (
+              {(activeMode === 'full_gym_machines'
+                ? (['all', 'cycling_strength', 'advanced', 'tabata'] as const)
+                : ([
+                    'all',
+                    'skills_isometrics',
+                    'mobility_ageing',
+                    'micro_snack',
+                    'hybrid_race',
+                    'tabata',
+                    'circuit',
+                    'advanced',
+                    'cycling_strength',
+                  ] as const)
+              ).map((cat) => (
                 <button
                   key={cat}
                   type="button"
@@ -208,8 +221,13 @@ export function BodyweightScreen() {
                         </span>
                       </div>
                       <p className="mt-0.5 text-xs text-zinc-400">{r.description}</p>
-                      <p className="mt-1 text-[11px] text-zinc-500">
-                        {r.durationMinutes} min • {r.exerciseIds.length} esercizi
+                      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-500">
+                        <span>{r.durationMinutes} min • {r.exerciseIds.length} esercizi</span>
+                        {activeMode !== 'tai_chi' && (
+                          <span className="rounded-md border border-zinc-800 bg-zinc-950/70 px-1.5 py-0.5 text-[10px] text-zinc-400">
+                            {ROUTINE_CATEGORY_LABELS[r.category]}
+                          </span>
+                        )}
                       </p>
                     </div>
 
