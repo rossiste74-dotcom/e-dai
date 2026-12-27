@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, Dumbbell, Play, Search } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronUp, Dumbbell, Play, Search } from 'lucide-react';
 import type { EquipmentMode } from '../types/domain';
 import type { RoutineCategory } from '../types/training';
 import { useAppState } from '../state/AppStateContext';
@@ -10,6 +10,7 @@ import {
   TABATA_ROUTINES,
   buildWorkoutSessionFromRoutine,
 } from '../data/tabata';
+import { BODYWEIGHT_PROGRAMS } from '../data/bodyweightPrograms';
 import {
   EXERCISE_CATALOG,
   MUSCLE_GROUP_LABELS,
@@ -45,7 +46,7 @@ export function BodyweightScreen() {
       : 'bodyweight';
 
   const [categoryFilter, setCategoryFilter] = useState<RoutineCategory | 'all'>('all');
-  const [showCatalog, setShowCatalog] = useState(false);
+  const [viewMode, setViewMode] = useState<'routines' | 'programs' | 'catalog'>('routines');
   const [expandedRoutineId, setExpandedRoutineId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
@@ -108,6 +109,9 @@ export function BodyweightScreen() {
     setEquipmentMode(mode);
     setCategoryFilter('all');
     setExpandedRoutineId(null);
+    if (mode !== 'bodyweight' && viewMode === 'programs') {
+      setViewMode('routines');
+    }
   };
 
   return (
@@ -137,35 +141,115 @@ export function BodyweightScreen() {
         onStart={() => openPlayer(recommendation.session)}
       />
 
-      {/* Switch Routine / Catalogo specifico del tab */}
-      <div className="flex gap-2">
+      {/* Switch Routine / Programmi / Catalogo specifico del tab */}
+      <div className="flex gap-1.5">
         <button
           type="button"
-          onClick={() => setShowCatalog(false)}
+          onClick={() => setViewMode('routines')}
           className={cn(
             'flex-1 rounded-xl border py-2 text-xs font-semibold transition',
-            !showCatalog
+            viewMode === 'routines'
               ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
               : 'border-zinc-800 bg-zinc-900 text-zinc-400',
           )}
         >
-          {modeRoutines.length} Routine {activeMode === 'tai_chi' ? 'Tai-Chi' : activeMode === 'full_gym_machines' ? 'Palestra' : 'Corpo Libero'}
+          {modeRoutines.length} Routine
         </button>
+        {activeMode === 'bodyweight' && (
+          <button
+            type="button"
+            onClick={() => setViewMode('programs')}
+            className={cn(
+              'flex-1 rounded-xl border py-2 text-xs font-semibold transition',
+              viewMode === 'programs'
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+                : 'border-zinc-800 bg-zinc-900 text-zinc-400',
+            )}
+          >
+            {BODYWEIGHT_PROGRAMS.length} Programmi
+          </button>
+        )}
         <button
           type="button"
-          onClick={() => setShowCatalog(true)}
+          onClick={() => setViewMode('catalog')}
           className={cn(
             'flex-1 rounded-xl border py-2 text-xs font-semibold transition',
-            showCatalog
+            viewMode === 'catalog'
               ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
               : 'border-zinc-800 bg-zinc-900 text-zinc-400',
           )}
         >
-          Catalogo {modeExercises.length} Esercizi
+          Catalogo ({modeExercises.length})
         </button>
       </div>
 
-      {!showCatalog ? (
+      {viewMode === 'programs' && activeMode === 'bodyweight' ? (
+        <section className="space-y-3">
+          {BODYWEIGHT_PROGRAMS.map((prog) => (
+            <div
+              key={prog.id}
+              className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 space-y-3"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+                      <CalendarDays className="h-3 w-3" /> {prog.weeks} Settimane
+                    </span>
+                    <span className="rounded-md border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[10px] text-zinc-400">
+                      {ROUTINE_CATEGORY_LABELS[prog.category]}
+                    </span>
+                    <span className="rounded-md border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[10px] text-zinc-400">
+                      {prog.level}
+                    </span>
+                  </div>
+                  <h3 className="mt-1.5 text-sm font-bold text-zinc-100">{prog.name}</h3>
+                  <p className="mt-0.5 text-xs text-zinc-400">{prog.goalSummary}</p>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                {prog.weeklySchedule.map((slot) => {
+                  const routine = TABATA_ROUTINES.find((r) => r.id === slot.routineId);
+                  if (!routine) return null;
+                  return (
+                    <div
+                      key={`${prog.id}_${slot.dayLabel}`}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-zinc-800/80 bg-zinc-950/70 px-3 py-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
+                          {slot.dayLabel} • {slot.focus}
+                        </div>
+                        <div className="truncate text-xs font-medium text-zinc-200">
+                          {routine.name}
+                        </div>
+                        <div className="text-[10px] text-zinc-500">
+                          {routine.durationMinutes} min • {routine.protocolLabel}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openPlayer(buildWorkoutSessionFromRoutine(routine, activeMode))}
+                        aria-label={`Avvia ${routine.name}`}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400 transition hover:bg-emerald-500 hover:text-zinc-950"
+                      >
+                        <Play className="h-3.5 w-3.5 fill-current" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-xl border border-zinc-800/70 bg-zinc-950/50 px-3 py-2 text-[11px] text-zinc-400 space-y-0.5">
+                {prog.progressionNotes.map((note, idx) => (
+                  <p key={idx}>• {note}</p>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      ) : viewMode === 'routines' ? (
         <section className="space-y-3">
           {activeMode !== 'tai_chi' && (
             <div className="flex gap-1.5 overflow-x-auto pb-1">

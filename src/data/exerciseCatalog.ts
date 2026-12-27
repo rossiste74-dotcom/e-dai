@@ -53,6 +53,7 @@ import ex52 from '../assets/exercises/ex_52_dead_bug.jpg';
 import ex53 from '../assets/exercises/ex_53_hip_90_90_switches.jpg';
 import ex54 from '../assets/exercises/ex_54_broad_jumps.jpg';
 import ex55 from '../assets/exercises/ex_55_lunge_knee_drive.jpg';
+import ex56 from '../assets/exercises/ex_56_arch_body_hold.jpg';
 import gym01ChestPress from '../assets/exercises/gym_01_chest_press.jpg';
 import gym02LegPress from '../assets/exercises/gym_02_leg_press.jpg';
 import gym03ShoulderPress from '../assets/exercises/gym_03_shoulder_press.jpg';
@@ -1032,6 +1033,23 @@ export const EXERCISE_CATALOG: DrylandExercise[] = [
       bodyweight: { name: 'Reverse Lunge Knee Drive', cues: 'Affondo indietro controllato, poi spingi esplosivamente verso l’alto portando il ginocchio al petto.', repsLabel: '4×12/lato' },
       home_weights_bands: { name: 'Lunge Knee Drive con Hop', cues: 'Aggiungi un piccolo balzo sul piede di appoggio nella fase di spinta.', repsLabel: '4×12/lato' },
       full_gym_machines: { name: 'Step-Up Drive', cues: 'Spingi con decisione dal tallone mantenendo il bacino allineato.', repsLabel: '4×12/lato' },
+    },
+  },
+  {
+    id: 'bw_56_arch_body_hold',
+    cardNumber: 56,
+    image: ex56,
+    muscleGroup: 'posterior_chain',
+    executionMode: 'timed',
+    isIsometric: true,
+    sets: 4,
+    repsOrSeconds: 35,
+    restSeconds: 25,
+    benefitTip: 'Controparte dorsale dell’Hollow Hold: rinforza erettori spinali, glutei e apertura delle spalle.',
+    variants: {
+      bodyweight: { name: 'Arch Body Hold', cues: 'Prono a terra, solleva contemporaneamente petto, braccia tese avanti e gambe unite tenendo i glutei contratti.', repsLabel: '4×35s' },
+      home_weights_bands: { name: 'Arch Hold con Scapole Chiuse', cues: 'Tieni il collo neutro guardando il tappetino e respira regolarmente.', repsLabel: '4×35s' },
+      full_gym_machines: { name: 'Arch Hold Isometrico', cues: 'Ottimo complemento dell’Hollow Body Hold nei giorni di recupero attivo.', repsLabel: '4×40s' },
     },
   },
 ];
