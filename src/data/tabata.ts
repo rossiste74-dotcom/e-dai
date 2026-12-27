@@ -28,9 +28,9 @@ export const TABATA_ROUTINES: TabataRoutine[] = [
     intensity: 'low',
     description: 'Controllo scapolare, spalle stabili e leve pulite: ideale nei giorni di recupero attivo.',
     exerciseIds: [
+      'bw_48_scapular_pushups',
       'bw_11_plank_shoulder_taps',
-      'bw_21_plank_up_down',
-      'bw_27_walkout',
+      'bw_49_hollow_body_hold',
       'bw_18_superman_hold',
     ],
   },
@@ -46,10 +46,10 @@ export const TABATA_ROUTINES: TabataRoutine[] = [
     intensity: 'low',
     description: 'Tensione isometrica controllata su core, fianchi e quadricipiti senza picchi di fatica.',
     exerciseIds: [
-      'bw_04_plank_hold',
+      'bw_49_hollow_body_hold',
       'bw_13_side_plank',
       'bw_31_wall_sit',
-      'bw_37_bird_dog',
+      'bw_48_scapular_pushups',
     ],
   },
   {
@@ -64,10 +64,10 @@ export const TABATA_ROUTINES: TabataRoutine[] = [
     intensity: 'moderate',
     description: 'Progressioni tecniche di spinta verticale, pistol squat e locomozione controllata.',
     exerciseIds: [
+      'bw_48_scapular_pushups',
       'bw_22_pike_push_ups',
-      'bw_25_diamond_push_ups',
       'bw_26_pistol_squats',
-      'bw_12_bear_crawl',
+      'bw_49_hollow_body_hold',
     ],
   },
 
@@ -84,9 +84,9 @@ export const TABATA_ROUTINES: TabataRoutine[] = [
     intensity: 'low',
     description: 'Sequenza fluida di sblocco anche, colonna vertebrale e catena posteriore per prevenire infortuni.',
     exerciseIds: [
-      'bw_27_walkout',
-      'bw_28_spider_lunges',
-      'bw_37_bird_dog',
+      'bw_50_cat_cow_flow',
+      'bw_51_worlds_greatest_stretch',
+      'bw_53_hip_90_90_switches',
       'bw_32_glute_bridge',
     ],
   },
@@ -102,10 +102,10 @@ export const TABATA_ROUTINES: TabataRoutine[] = [
     intensity: 'low',
     description: 'Equilibrio monopodalico, forza funzionale e controllo articolare pensati per durare negli anni.',
     exerciseIds: [
+      'bw_53_hip_90_90_switches',
       'bw_33_single_leg_rdl',
       'bw_34_calf_raises',
-      'bw_08_air_squats',
-      'bw_37_bird_dog',
+      'bw_51_worlds_greatest_stretch',
     ],
   },
   {
@@ -120,11 +120,11 @@ export const TABATA_ROUTINES: TabataRoutine[] = [
     intensity: 'low',
     description: 'Stabilità profonda del tronco, bacino neutro e respirazione coordinata stile Pilates.',
     exerciseIds: [
+      'bw_52_dead_bug',
+      'bw_50_cat_cow_flow',
       'bw_13_side_plank',
-      'bw_14_leg_raises',
       'bw_32_glute_bridge',
-      'bw_18_superman_hold',
-      'bw_36_bicycle_crunches',
+      'bw_49_hollow_body_hold',
     ],
   },
 
@@ -141,9 +141,9 @@ export const TABATA_ROUTINES: TabataRoutine[] = [
     intensity: 'low',
     description: 'Pausa attiva lampo tra lavoro o spostamenti: decomprime schiena, spalle e flessori dell’anca.',
     exerciseIds: [
-      'bw_27_walkout',
-      'bw_28_spider_lunges',
-      'bw_37_bird_dog',
+      'bw_50_cat_cow_flow',
+      'bw_51_worlds_greatest_stretch',
+      'bw_53_hip_90_90_switches',
     ],
   },
   {
@@ -158,9 +158,9 @@ export const TABATA_ROUTINES: TabataRoutine[] = [
     intensity: 'moderate',
     description: 'Richiamo mirato per addome e stabilità lombare da infilare in qualsiasi momento della giornata.',
     exerciseIds: [
-      'bw_04_plank_hold',
+      'bw_52_dead_bug',
+      'bw_49_hollow_body_hold',
       'bw_11_plank_shoulder_taps',
-      'bw_15_russian_twists',
       'bw_36_bicycle_crunches',
     ],
   },
@@ -177,8 +177,8 @@ export const TABATA_ROUTINES: TabataRoutine[] = [
     description: 'Attivazione total-body rapida per mantenere costanza e tono anche nei giorni più pieni.',
     exerciseIds: [
       'bw_01_push_ups',
+      'bw_55_lunge_knee_drive',
       'bw_08_air_squats',
-      'bw_03_lunges',
       'bw_24_jumping_jacks',
     ],
   },
@@ -196,11 +196,11 @@ export const TABATA_ROUTINES: TabataRoutine[] = [
     intensity: 'high',
     description: 'Alternanza stile gara tra stazioni di forza a corpo libero e condizionamento cardiovascolare.',
     exerciseIds: [
+      'bw_54_broad_jumps',
+      'bw_55_lunge_knee_drive',
       'bw_09_burpees',
-      'bw_03_lunges',
       'bw_01_push_ups',
       'bw_07_high_knees',
-      'bw_08_air_squats',
     ],
   },
   {
@@ -215,7 +215,7 @@ export const TABATA_ROUTINES: TabataRoutine[] = [
     intensity: 'high',
     description: 'Chipper progressivo a tempo scalabile per inseguire un obiettivo concreto senza palestra.',
     exerciseIds: [
-      'bw_24_jumping_jacks',
+      'bw_54_broad_jumps',
       'bw_08_air_squats',
       'bw_20_sit_ups',
       'bw_05_mountain_climbers',
@@ -234,11 +234,11 @@ export const TABATA_ROUTINES: TabataRoutine[] = [
     intensity: 'high',
     description: 'Sfida ibrida ad alta densità su gambe, agilità laterale e tenuta mentale sotto fatica.',
     exerciseIds: [
-      'bw_02_squat_jumps',
+      'bw_55_lunge_knee_drive',
+      'bw_54_broad_jumps',
       'bw_12_bear_crawl',
       'bw_35_skater_jumps',
       'bw_21_plank_up_down',
-      'bw_16_jump_lunges',
     ],
   },
 

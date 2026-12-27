@@ -45,6 +45,14 @@ import ex44 from '../assets/exercises/ex_44_taichi_white_crane.jpg';
 import ex45 from '../assets/exercises/ex_45_taichi_repulse_monkey.jpg';
 import ex46 from '../assets/exercises/ex_47_taichi_seated_sky.jpg';
 import ex47 from '../assets/exercises/ex_48_taichi_seated_clouds.jpg';
+import ex48 from '../assets/exercises/ex_48_scapular_pushups.jpg';
+import ex49 from '../assets/exercises/ex_49_hollow_body_hold.jpg';
+import ex50 from '../assets/exercises/ex_50_cat_cow_flow.jpg';
+import ex51 from '../assets/exercises/ex_51_worlds_greatest_stretch.jpg';
+import ex52 from '../assets/exercises/ex_52_dead_bug.jpg';
+import ex53 from '../assets/exercises/ex_53_hip_90_90_switches.jpg';
+import ex54 from '../assets/exercises/ex_54_broad_jumps.jpg';
+import ex55 from '../assets/exercises/ex_55_lunge_knee_drive.jpg';
 import gym01ChestPress from '../assets/exercises/gym_01_chest_press.jpg';
 import gym02LegPress from '../assets/exercises/gym_02_leg_press.jpg';
 import gym03ShoulderPress from '../assets/exercises/gym_03_shoulder_press.jpg';
@@ -895,6 +903,135 @@ export const EXERCISE_CATALOG: DrylandExercise[] = [
       bodyweight: { name: 'Seated Cloud Hands (Seduto · Mani come Nuvole)', cues: 'Seduto eretto sulla sedia, ruota dolcemente il busto guidando le mani in cerchi fluidi davanti a viso e addome.', repsLabel: '3×60s' },
       home_weights_bands: { name: 'Seated Cloud Hands Lento', cues: 'Bacino stabile sulla sedia, movimento continuo sincronizzato al respiro.', repsLabel: '3×50s' },
       full_gym_machines: { name: 'Seated Cloud Hands Reset', cues: 'Ideale in pausa o nei giorni di recupero.', repsLabel: '3×60s' },
+    },
+  },
+  {
+    id: 'bw_48_scapular_pushups',
+    cardNumber: 48,
+    image: ex48,
+    muscleGroup: 'upper_posture',
+    executionMode: 'reps',
+    sets: 4,
+    repsOrSeconds: 12,
+    restSeconds: 30,
+    benefitTip: 'Rinforza il dentato anteriore e la stabilità scapolare proteggendo le spalle da sovraccarichi.',
+    variants: {
+      bodyweight: { name: 'Scapular Push-Ups', cues: 'In plank alto a braccia completamente tese, avvicina e allontana le scapole senza piegare i gomiti.', repsLabel: '4×12' },
+      home_weights_bands: { name: 'Banded Scapular Push-Ups', cues: 'Fascia elastica attorno alla schiena per maggiore attivazione in protrazione.', repsLabel: '4×12' },
+      full_gym_machines: { name: 'Cable Serratus Punch', cues: 'Ai cavi in piedi spingi in protrazione scapolare pura.', repsLabel: '4×15' },
+    },
+  },
+  {
+    id: 'bw_49_hollow_body_hold',
+    cardNumber: 49,
+    image: ex49,
+    muscleGroup: 'core_antirotation',
+    executionMode: 'timed',
+    isIsometric: true,
+    sets: 4,
+    repsOrSeconds: 35,
+    restSeconds: 30,
+    benefitTip: 'Isometria fondamentale del calisthenics: crea una leva rigida dal bacino alle spalle.',
+    variants: {
+      bodyweight: { name: 'Hollow Body Hold', cues: 'Supino, schiaccia la zona lombare a terra, solleva scapole, braccia tese dietro e gambe basse unite.', repsLabel: '4×35s' },
+      home_weights_bands: { name: 'Tuck Hollow Hold', cues: 'Raccogli leggermente un ginocchio se la zona lombare tende a staccarsi dal pavimento.', repsLabel: '4×35s' },
+      full_gym_machines: { name: 'Hollow Hold Progression', cues: 'Mantieni respirazione costante con bacino in retroversione.', repsLabel: '4×40s' },
+    },
+  },
+  {
+    id: 'bw_50_cat_cow_flow',
+    cardNumber: 50,
+    image: ex50,
+    muscleGroup: 'mobility',
+    executionMode: 'timed',
+    sets: 3,
+    repsOrSeconds: 45,
+    restSeconds: 15,
+    benefitTip: 'Mobilizza ogni vertebra della colonna e decomprime il tratto lombare e cervicale.',
+    variants: {
+      bodyweight: { name: 'Cat-Cow Spine Flow', cues: 'In quadrupedia alterna flessione (gobba espirando) ed estensione dolce (inspirando) segmento per segmento.', repsLabel: '3×45s' },
+      home_weights_bands: { name: 'Cat-Cow Segmentale', cues: 'Inizia il movimento dal bacino fino alla testa in modo lento e fluido.', repsLabel: '3×45s' },
+      full_gym_machines: { name: 'Spine Mobility Flow', cues: 'Ottimo come riscaldamento o defaticamento post-seduta.', repsLabel: '3×45s' },
+    },
+  },
+  {
+    id: 'bw_51_worlds_greatest_stretch',
+    cardNumber: 51,
+    image: ex51,
+    muscleGroup: 'mobility',
+    executionMode: 'timed',
+    sets: 3,
+    repsOrSeconds: 45,
+    restSeconds: 15,
+    benefitTip: 'Sblocca simultaneamente flessori dell’anca, femorali, caviglie e rotazione toracica.',
+    variants: {
+      bodyweight: { name: 'World’s Greatest Stretch', cues: 'Affondo profondo con mano interna a terra, ruota il busto aprendo il braccio opposto verso il soffitto.', repsLabel: '3×45s' },
+      home_weights_bands: { name: 'World’s Greatest Stretch Lento', cues: 'Tieni 3 secondi in apertura toracica espirando profondamente, poi cambia lato.', repsLabel: '3×45s' },
+      full_gym_machines: { name: 'Thoracic & Hip Opener', cues: 'Alterna destra e sinistra con transizioni fluide.', repsLabel: '3×45s' },
+    },
+  },
+  {
+    id: 'bw_52_dead_bug',
+    cardNumber: 52,
+    image: ex52,
+    muscleGroup: 'core_antirotation',
+    executionMode: 'timed',
+    sets: 3,
+    repsOrSeconds: 40,
+    restSeconds: 15,
+    benefitTip: 'Controllo profondo del trasverso dell’addome e protezione lombare a impatto zero.',
+    variants: {
+      bodyweight: { name: 'Dead Bug', cues: 'Supino con schiena incollata a terra: distendi lentamente braccio e gamba opposti espirando, poi inverti.', repsLabel: '3×40s' },
+      home_weights_bands: { name: 'Banded Dead Bug', cues: 'Tieni una banda in tensione tra mani e ginocchia per attivare il core profondo.', repsLabel: '3×40s' },
+      full_gym_machines: { name: 'Dead Bug Controllato', cues: 'Zero inarcamento lombare per tutta la durata del blocco.', repsLabel: '3×40s' },
+    },
+  },
+  {
+    id: 'bw_53_hip_90_90_switches',
+    cardNumber: 53,
+    image: ex53,
+    muscleGroup: 'mobility',
+    executionMode: 'timed',
+    sets: 3,
+    repsOrSeconds: 45,
+    restSeconds: 15,
+    benefitTip: 'Migliora rotazione interna ed esterna delle anche: fondamentale per corsa, bici e longevità articolare.',
+    variants: {
+      bodyweight: { name: '90/90 Hip Switches', cues: 'Seduto con entrambe le ginocchia a 90°, ruota le anche da un lato all’altro tenendo il busto eretto.', repsLabel: '3×45s' },
+      home_weights_bands: { name: '90/90 Senza Mani', cues: 'Esegui la transizione senza appoggiare le mani a terra per massimo controllo attivo.', repsLabel: '3×45s' },
+      full_gym_machines: { name: '90/90 Hip Mobility', cues: 'Perfetto come snack di mobilità dopo ore seduto.', repsLabel: '3×45s' },
+    },
+  },
+  {
+    id: 'bw_54_broad_jumps',
+    cardNumber: 54,
+    image: ex54,
+    muscleGroup: 'quads',
+    executionMode: 'reps',
+    sets: 4,
+    repsOrSeconds: 10,
+    restSeconds: 30,
+    benefitTip: 'Potenza elastica orizzontale e condizionamento stile gara ibrida (Hyrox / functional race).',
+    variants: {
+      bodyweight: { name: 'Broad Jumps', cues: 'Carica le anche spingendo le braccia indietro, salta in lungo avanti e atterra morbido in mezzo squat.', repsLabel: '4×10' },
+      home_weights_bands: { name: 'Broad Jump + Passo Indietro', cues: 'Atterraggio silenzioso e controllato, torna indietro con passo rapido.', repsLabel: '4×10' },
+      full_gym_machines: { name: 'Explosive Squat Press', cues: 'Spinta esplosiva su Leg Press o salto in lungo su tappeto.', repsLabel: '4×10' },
+    },
+  },
+  {
+    id: 'bw_55_lunge_knee_drive',
+    cardNumber: 55,
+    image: ex55,
+    muscleGroup: 'posterior_chain',
+    executionMode: 'reps',
+    sets: 4,
+    repsOrSeconds: 12,
+    restSeconds: 20,
+    benefitTip: 'Forza unilaterale esplosiva di glutei e quadricipiti con transfert diretto su corsa e gare ibride.',
+    variants: {
+      bodyweight: { name: 'Reverse Lunge Knee Drive', cues: 'Affondo indietro controllato, poi spingi esplosivamente verso l’alto portando il ginocchio al petto.', repsLabel: '4×12/lato' },
+      home_weights_bands: { name: 'Lunge Knee Drive con Hop', cues: 'Aggiungi un piccolo balzo sul piede di appoggio nella fase di spinta.', repsLabel: '4×12/lato' },
+      full_gym_machines: { name: 'Step-Up Drive', cues: 'Spingi con decisione dal tallone mantenendo il bacino allineato.', repsLabel: '4×12/lato' },
     },
   },
 ];
