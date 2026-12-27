@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { CheckCircle2, Download, KeyRound, RefreshCw, Shield, Upload, Watch, X } from 'lucide-react';
 import { useAppState } from '../state/AppStateContext';
 import { userProfileSchema } from '../types/schemas';
@@ -277,11 +278,13 @@ export function SettingsModal() {
             Salva Profilo
           </button>
 
-          {/* Health Connect */}
+          {/* Health Connect / Apple HealthKit */}
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 space-y-2.5">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
               <Shield className="h-3.5 w-3.5 text-sky-400" />
-              Health Connect (Android 14+)
+              {Capacitor.getPlatform() === 'ios'
+                ? 'Apple Salute (HealthKit)'
+                : 'Health Connect (Android 14+)'}
             </div>
             <div className="flex gap-2">
               <button

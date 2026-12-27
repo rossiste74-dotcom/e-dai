@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { AlertTriangle, Footprints, HeartPulse, MoonStar, Wind } from 'lucide-react';
 import { useAppState } from '../../state/AppStateContext';
 
@@ -39,6 +40,7 @@ export function BiometricsGrid() {
 
   const spo2Alert = typeof latestSpo2.value === 'number' && latestSpo2.value < 95;
   const hasGarminData = days.some((d) => d.dataSource === 'garmin' || d.dataSource === 'merged');
+  const nativeHealthLabel = Capacitor.getPlatform() === 'ios' ? 'Apple Salute' : 'Health Connect';
   const formatShortDate = (iso?: string) =>
     iso && iso !== latest?.date ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : null;
 
@@ -47,7 +49,7 @@ export function BiometricsGrid() {
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-zinc-200">Biometria 14 giorni</h2>
         <span className="text-[11px] text-zinc-500">
-          {hasGarminData ? 'Health Connect + Garmin' : 'Health Connect'}
+          {hasGarminData ? `${nativeHealthLabel} + Garmin` : nativeHealthLabel}
         </span>
       </div>
 
