@@ -274,3 +274,71 @@ export function calculateRecoveryBattery(
     summary,
   };
 }
+
+export interface BatteryTimelinePoint {
+  timestamp: string; // ISO
+  hourLabel: string; // e.g. "14:00"
+  hourOfDay: number; // 0..23
+  isNight: boolean;
+  recoveryScore: number; // 0..100
+  trainingLevelScore: number; // 0..100
+}
+
+/**
+ * Builds a 25-point hourly timeline covering the previous 24 hours up to `now`
+ * for both Recovery Battery and Training Level.
+ * The final point at `now` is anchored to match the current live battery state.
+ */
+export function buildBatteryTimeline24h(
+  profile: UserProfile,
+  vitals14d: DailyVitalsRecord[],
+  activities: ActivityRecord[],
+  stressHistory: DailyStressSummary[] = [],
+  now: Date = new Date(),
+): BatteryTimelinePoint[] {
+  const stressByDate = new Map(stressHistory.map((s) => [s.date, s]));
+  const points: BatteryTimelinePoint[] = [];
+
+  // Circadian recharge/drain curve: lowest late evening (~22h), peaks at wake-up (~07h)
+  const circadianOffset = (hour: number): number => {
+    if (hour >= 23 || hour < 7) {
+      // Progressive recharge during sleep window (23h -> 07h)
+      const nightProgress = hour >= 23 ? (hour - 23) / 8 : (hour + 1) / 8;
+      return Math.round(-6 + nightProgress * 12); // -6 to +6
+    }
+    // Gentle daytime drain from 07h (+6) to 22h (-6)
+    const dayProgress = (hour - 7) / 15;
+    return Math.round(6 - dayProgress * 12);
+  };
+
+  const nowHour = now.getHours();
+  const anchorOffset = circadianOffset(nowHour);
+
+  for (let h = 24; h >= 0; h--) {
+    const t = new Date(now.getTime() - h * 3600 * 1000);
+    const tMs = t.getTime();
+    const isoDate = t.toISOString().slice(0, 10);
+
+    const actsUpToT = activities.filter((a) => new Date(a.endTime).getTime() <= tMs);
+    const vitalsUpToT = vitals14d.filter((v) => v.date <= isoDate);
+    const stressForT = stressByDate.get(isoDate);
+
+    const state = calculateRecoveryBattery(profile, vitalsUpToT, actsUpToT, t, stressForT);
+    const hourOfDay = t.getHours();
+    const relativeCircadian = h === 0 ? 0 : circadianOffset(hourOfDay) - anchorOffset;
+
+    const recovery = Math.max(0, Math.min(100, Math.round(state.recoveryScore + relativeCircadian)));
+    const training = Math.max(0, Math.min(100, state.trainingLevelScore));
+
+    points.push({
+      timestamp: t.toISOString(),
+      hourLabel: `${String(hourOfDay).padStart(2, '0')}:00`,
+      hourOfDay,
+      isNight: hourOfDay >= 23 || hourOfDay < 7,
+      recoveryScore: recovery,
+      trainingLevelScore: training,
+    });
+  }
+
+  return points;
+}

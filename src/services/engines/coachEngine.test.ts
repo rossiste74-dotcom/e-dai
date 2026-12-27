@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateRecoveryBattery } from './coachEngine';
+import { buildBatteryTimeline24h, calculateRecoveryBattery } from './coachEngine';
 import type { ActivityRecord, DailyVitalsRecord, UserProfile } from '../../types/domain';
 
 const profile: UserProfile = {
@@ -75,5 +75,36 @@ describe('coachEngine - Recovery Battery', () => {
     expect(state.recoveryScore).toBeLessThan(45);
     expect(state.batteryStatus).toBe('CRITICAL_FATIGUE');
     expect(state.suggestedMaxZone).toBe('Z1');
+  });
+
+  it('builds a 25-point 24h timeline anchored to current live battery values', () => {
+    const now = new Date('2026-12-27T14:00:00Z');
+    const vitals: DailyVitalsRecord[] = [
+      { date: '2026-12-26', rhr: 54, hrvRmssd: 60 },
+      { date: '2026-12-27', rhr: 53, hrvRmssd: 64 },
+    ];
+    const acts: ActivityRecord[] = [
+      {
+        id: 'recent_1',
+        discipline: 'cycling',
+        sportLabel: 'Ciclismo',
+        title: 'Giro mattutino',
+        startTime: '2026-12-27T07:00:00Z',
+        endTime: '2026-12-27T08:30:00Z',
+        durationMinutes: 90,
+        trimp: 140,
+        trimpMethod: 'classic',
+        source: 'health_connect',
+      },
+    ];
+    const live = calculateRecoveryBattery(profile, vitals, acts, now);
+    const timeline = buildBatteryTimeline24h(profile, vitals, acts, [], now);
+
+    expect(timeline).toHaveLength(25);
+    const last = timeline[timeline.length - 1];
+    expect(last.recoveryScore).toBe(live.recoveryScore);
+    expect(last.trainingLevelScore).toBe(live.trainingLevelScore);
+    // Training level should increase after the morning workout compared to 24h earlier
+    expect(last.trainingLevelScore).toBeGreaterThanOrEqual(timeline[0].trainingLevelScore);
   });
 });
